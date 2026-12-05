@@ -1,2 +1,0 @@
-# AISLOP
-AI slop

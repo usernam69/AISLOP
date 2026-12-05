@@ -1,0 +1,71 @@
+# YouTube automation workflow (Shorts + long-form)
+
+This repo turns a topic into a finished video with zero paid services:
+Claude writes `script.json` -> `pipeline.py` makes voiceover (edge-tts), music (`music_gen.py`),
+stock footage (Pixabay), word-level captions (faster-whisper) and renders with FFmpeg.
+
+## One-time setup (check before the first run)
+
+- `venv/` exists. Run everything with it: `source venv/bin/activate` (Windows: `venv\Scripts\activate`).
+- `.env` exists (copy `.env.example`) with `PIXABAY_API_KEY` and `VOICE_NAME`. If `.env` is missing or the key is blank, ask the user for it; never invent one.
+- `ffmpeg` and `ffprobe` are on PATH. `fluidsynth` is optional (music falls back to a built-in synth).
+- Upload only: `client_secrets.json` (Google OAuth "Desktop app" credentials) next to `pipeline.py`. `token.json` is created on first upload.
+
+## Trigger: "Create a Short about [TOPIC]"
+
+1. **Write the script** and save it to `script.json` with `"format": "short"`:
+   - `voiceover_text`: punchy, about **120 words** (target 45-55 s spoken). The first sentence is a hook that lands in the first ~1.5 s (a bold claim, a question, "Wait."). No greeting, no "in this video". Short sentences, concrete facts, one idea per sentence, a one-line payoff or call to action at the end ("Follow for more.").
+   - Write for the ear: plain text only, no stage directions, no emojis, no markdown, no hashtags, spell out symbols and numbers the way they should be spoken.
+   - `mood`: exactly one of `calm`, `mysterious`, `energetic`, `cinematic`, chosen to fit the topic.
+   - `scenes`: **8-12** fast-paced scenes, **4-5 s each**, in narration order, each `{"search_query": "...", "duration": N}`.
+   - `title` (<= 100 chars, curiosity-driven), `description` (2-3 sentences + 2-4 hashtags), `tags` (6-10 strings).
+2. **Run** `python pipeline.py --format short`.
+3. **Verify** `output/final_short.mp4` rendered cleanly (see "Verification"), then **ask the user whether to upload** it with `python pipeline.py --format short --upload`.
+
+## Trigger: "Create a long-form video about [TOPIC]" (optionally with a length in minutes)
+
+1. **Write the script** and save it to `script.json` with `"format": "long"`:
+   - `voiceover_text`: structured and engaging. Default **750-1,000 words** (5-7 min). If the user gives a length, scale at roughly **150 words per minute**. Shape: hook (first 2 sentences) -> one-sentence promise -> 3-6 clearly separated sections, each with a concrete example or story -> recap -> closing line. Vary sentence length, use transitions, avoid padding. Same plain-text-for-the-ear rules as above.
+   - `mood`: exactly one of `calm`, `mysterious`, `energetic`, `cinematic`.
+   - `scenes`: **30-50** varied visual scenes, **8-12 s each**, following the narration section by section. Do not let one search query repeat more than twice.
+   - `title`, `description` (a paragraph plus 3-5 hashtags; add a simple timestamp list if there are sections), `tags` (8-15 strings).
+2. **Run** `python pipeline.py --format long`.
+3. **Verify** `output/final_long.mp4` rendered cleanly, then **ask the user whether to upload** it with `python pipeline.py --format long --upload`.
+
+## `script.json` schema
+
+```json
+{
+  "format": "short | long",
+  "mood": "calm | mysterious | energetic | cinematic",
+  "title": "...",
+  "description": "...",
+  "tags": ["..."],
+  "voiceover_text": "...",
+  "scenes": [{"search_query": "octopus underwater", "duration": 4}]
+}
+```
+
+See `script.example.json` for a complete Short.
+
+## Writing good `search_query` values (Pixabay stock footage)
+
+- 1-3 common, concrete, filmable words: `city night traffic`, `hands typing keyboard`, `ocean waves`. Pixabay's library is generic stock, so avoid brand names, people's names, specific events, and abstract ideas ("inflation", "betrayal").
+- Translate abstract narration into a visual metaphor ("stock market" -> `stock chart screen`, "fear" -> `dark corridor`).
+- Make every query in a video different, so no two scenes look alike. The pipeline already refuses to reuse a clip within one video and falls back to simpler queries if a search comes up empty.
+- Keep scene durations summing to roughly the expected voiceover length (about 2.7 spoken words per second for Shorts, 2.6 for long-form). The pipeline rescales scene lengths to the real voiceover duration anyway, so small errors are fine.
+
+## Verification (do this before reporting success)
+
+- The pipeline exits with code 0 and prints `Rendered: output/final_<format>.mp4`.
+- `ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of compact output/final_<format>.mp4` shows h264 + aac, **1080x1920** (short) or **1920x1080** (long), 30 fps. Shorts should be under 60 s; if over, shorten `voiceover_text` and rerun.
+- Grab a frame (`ffmpeg -ss 5 -i output/final_<format>.mp4 -frames:v 1 temp/check.png`) and look at it: captions visible and readable, footage fills the frame.
+- If a step fails, read the error, fix the cause (bad key, empty query, network) and rerun; do not report success on a partial render. Downloaded clips are cached in `temp/`, so reruns are fast.
+- Never pass `--upload` unless the user said yes. Uploads are always `private`; the user publishes manually in YouTube Studio.
+
+## Files
+
+- `pipeline.py` orchestrator (`--format short|long`, `--upload`, `--script path`)
+- `music_gen.py` standalone music generator (`--mood`, `--duration`, `--output`); also usable on its own
+- `script.json` written by Claude per video; `temp/` working files; `output/` finished videos
+- `assets/` auto-downloaded SoundFont; `.env`, `client_secrets.json`, `token.json` are secrets and are git-ignored
