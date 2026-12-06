@@ -1,0 +1,2971 @@
+{
+ "title": "What If You Had a PET BLACK HOLE?",
+ "description": "You wake up to a tiny black hole named Biscuit. He can power the planet, bend light, and slow down time. But he is slowly shrinking, and when he runs out of mass, he explodes. Could you save him?\n\n#whatif #blackhole #story #animation",
+ "tags": [
+  "what if",
+  "black hole",
+  "pet black hole",
+  "animated story",
+  "science",
+  "hawking radiation",
+  "space",
+  "story time"
+ ],
+ "mood": "cinematic",
+ "thumbnail_text": "PET BLACK HOLE",
+ "thumbnail_scene": 31,
+ "characters": {
+  "hero": {
+   "narrator": true,
+   "skin": "#f2c9a0",
+   "hair": "spiky",
+   "hair_color": "#2b2b3a",
+   "shirt": "#3b82f6",
+   "pants": "#1f2937",
+   "accessory": "glasses"
+  },
+  "mia": {
+   "skin": "#d9a07a",
+   "hair": "bob",
+   "hair_color": "#7a3b1d",
+   "shirt": "#ec4899",
+   "pants": "#334155"
+  },
+  "vega": {
+   "skin": "#f5d3b3",
+   "hair": "long",
+   "hair_color": "#9ca3af",
+   "shirt": "#e5e7eb",
+   "pants": "#1f2937",
+   "accessory": "glasses"
+  },
+  "general": {
+   "skin": "#e0b08a",
+   "hair": "bald",
+   "hair_color": "#222222",
+   "shirt": "#3f6212",
+   "pants": "#1c2a10",
+   "emblem": "#facc15"
+  }
+ },
+ "scenes": [
+  {
+   "narration": "What if you woke up tomorrow morning, and a tiny black hole was floating above your kitchen table?",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.33,
+     "pose": "shock",
+     "emotion": "shocked",
+     "enter": "pop"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.72,
+     "y": 0.45,
+     "size": 1.0,
+     "anim": "none"
+    }
+   ],
+   "texts": [
+    {
+     "text": "PET BLACK HOLE",
+     "at": 0.25,
+     "style": "slam",
+     "size": 150
+    }
+   ],
+   "camera": "punch_in",
+   "fade_in": true
+  },
+  {
+   "narration": "Not a monster. Not a planet eater. Just a small, quiet black hole, smaller than a grain of sand, that seems to really like you.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.72,
+     "y": 0.45,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "star",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.7,
+     "anim": "float"
+    },
+    {
+     "kind": "star",
+     "x": 0.88,
+     "y": 0.25,
+     "size": 0.5,
+     "anim": "spin"
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Sounds like the best pet ever, right? No walks, no food bills, and no shedding. But the science says otherwise.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.75,
+     "y": 0.4,
+     "size": 1.3,
+     "anim": "none"
+    },
+    {
+     "kind": "skull",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "float",
+     "at": 1.8
+    }
+   ],
+   "camera": "pan_right"
+  },
+  {
+   "narration": "So here is what would really happen, day by day. And stay until the end, because the final twist is wild.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "exclaim",
+     "x": 0.72,
+     "y": 0.3,
+     "size": 0.9,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_out"
+  },
+  {
+   "narration": "Day one. You name him Biscuit, because he looks exactly like a Biscuit, and every pet deserves a good name.",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.7,
+     "y": 0.42,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.52,
+     "y": 0.28,
+     "size": 0.6,
+     "anim": "pulse"
+    }
+   ],
+   "texts": [
+    {
+     "text": "DAY 1",
+     "at": 0.25,
+     "style": "slam",
+     "size": 190
+    }
+   ]
+  },
+  {
+   "narration": "Here is the first problem. Biscuit weighs as much as a mountain, squeezed into a space smaller than a single atom.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "rock",
+     "x": 0.22,
+     "y": 0.45,
+     "size": 1.3,
+     "anim": "float"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.45,
+     "size": 1.2,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Stand one meter away, and he tugs on your body almost seven times harder than the whole Earth does.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "fall",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.75,
+     "y": 0.45,
+     "size": 1.4,
+     "anim": "none"
+    }
+   ],
+   "camera": "shake",
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "narration": "Luckily, your best friend Mia built a magnetic collar that holds Biscuit in place, floating safely in the middle of your room.",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "idle",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "flex",
+     "emotion": "smug",
+     "enter": "pop"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.5,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "shield",
+     "x": 0.78,
+     "y": 0.2,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "pan_right"
+  },
+  {
+   "narration": "Mia cannot help herself. She grabs a sock and asks the question everyone is thinking. Can we feed him?",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.55,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.82,
+     "y": 0.5,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "question",
+     "x": 0.2,
+     "y": 0.25,
+     "size": 0.8,
+     "anim": "float",
+     "at": 1.2
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "The sock drifts toward Biscuit. It does not fall in. It stretches, thinner and thinner, like a noodle, and then it is gone.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.45,
+     "size": 1.5,
+     "anim": "none"
+    }
+   ],
+   "texts": [
+    {
+     "text": "SPAGHETTIFICATION",
+     "at": 0.25,
+     "style": "pop",
+     "size": 110
+    }
+   ],
+   "camera": "punch_in"
+  },
+  {
+   "narration": "Scientists really do call this spaghettification. Your sock was stretched into a line of atoms, just one atom wide.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.6,
+     "pose": "dance",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "star",
+     "x": 0.85,
+     "y": 0.3,
+     "size": 0.7,
+     "anim": "spin"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.15,
+     "y": 0.45,
+     "size": 0.8,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_out"
+  },
+  {
+   "narration": "Here is a fun fact. Black holes do not actually suck. Biscuit pulls just like any heavy object, only much, much closer.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "point",
+     "emotion": "smug"
+    },
+    {
+     "id": "mia",
+     "x": 0.65,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.35,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "exclaim",
+     "x": 0.85,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "float",
+     "at": 1.0
+    }
+   ],
+   "camera": "pan_left"
+  },
+  {
+   "narration": "The next morning, you take Biscuit for a walk. Mia floats him in his collar like a balloon, and the neighbors stare.",
+   "set": "forest",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.2,
+     "pose": "walk",
+     "emotion": "happy",
+     "to_x": 0.55
+    },
+    {
+     "id": "mia",
+     "x": 0.05,
+     "pose": "walk",
+     "emotion": "smug",
+     "to_x": 0.35
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.82,
+     "y": 0.5,
+     "size": 0.9,
+     "anim": "none"
+    }
+   ],
+   "camera": "pan_right",
+   "particles": "dust"
+  },
+  {
+   "narration": "A kid asks if Biscuit bites. You say he only eats socks, and the kid looks genuinely disappointed about that.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "idle",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.7,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.15,
+     "y": 0.5,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.55,
+     "y": 0.28,
+     "size": 0.6,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Every pet has bad habits. Biscuit's is eating the mail. The mailman delivers one big box, and it arrives as a single thin string.",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.62,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.85,
+     "y": 0.5,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "exclaim",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_out"
+  },
+  {
+   "narration": "And yes, he bends light, too. Look at him on camera, and the whole background warps around him, like a funhouse mirror.",
+   "set": "space",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.7,
+     "y": 0.4,
+     "size": 1.7,
+     "anim": "none"
+    },
+    {
+     "kind": "planet",
+     "x": 0.2,
+     "y": 0.28,
+     "size": 0.9,
+     "anim": "spin"
+    }
+   ],
+   "texts": [
+    {
+     "text": "LIGHT BENDING",
+     "at": 0.25,
+     "style": "pop",
+     "size": 120
+    }
+   ],
+   "camera": "rise"
+  },
+  {
+   "narration": "You feel a little silly, but mostly proud. Biscuit is the most amazing pet in the whole wide world.",
+   "set": "room",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.7,
+     "y": 0.45,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "That night, your phone melts on the table. The wallpaper starts to smoke, and the whole room glows a faint orange.",
+   "set": "room",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "flame",
+     "x": 0.2,
+     "y": 0.55,
+     "size": 0.8,
+     "anim": "float"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.8,
+     "y": 0.5,
+     "size": 0.9,
+     "anim": "none"
+    }
+   ],
+   "camera": "shake",
+   "fx": [
+    "shake"
+   ],
+   "tint": "#ff6a00",
+   "tint_alpha": 0.2,
+   "particles": "embers"
+  },
+  {
+   "narration": "Biscuit is not only eating. He is burning. Real black holes slowly leak energy, and that leak is called Hawking radiation.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "point",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.45,
+     "size": 1.1,
+     "anim": "none"
+    },
+    {
+     "kind": "bolt",
+     "x": 0.55,
+     "y": 0.35,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "texts": [
+    {
+     "text": "HAWKING RADIATION",
+     "at": 0.25,
+     "style": "pop",
+     "size": 110
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "And here is the scary part. The smaller the black hole, the faster it leaks. Biscuit is tiny, so he leaks a lot.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.72,
+     "y": 0.45,
+     "size": 0.8,
+     "anim": "none"
+    },
+    {
+     "kind": "bolt",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 1.0,
+     "anim": "spin"
+    }
+   ],
+   "camera": "punch_in"
+  },
+  {
+   "narration": "His glow is pure gamma radiation, as powerful as a small power plant, and gamma rays can pass straight through your body.",
+   "set": "room",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "fall",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.5,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "skull",
+     "x": 0.55,
+     "y": 0.25,
+     "size": 0.8,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "shake",
+   "fx": [
+    "quake",
+    "speedlines"
+   ],
+   "tint": "#ff2200",
+   "tint_alpha": 0.25
+  },
+  {
+   "narration": "Mia drags a thick lead wall between you and Biscuit. Hours of panic later, the room is finally safe again.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "idle",
+     "emotion": "sad"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "walk",
+     "emotion": "smug",
+     "to_x": 0.55
+    }
+   ],
+   "props": [
+    {
+     "kind": "shield",
+     "x": 0.62,
+     "y": 0.45,
+     "size": 1.6,
+     "anim": "pulse"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.9,
+     "y": 0.5,
+     "size": 0.7,
+     "anim": "none"
+    }
+   ],
+   "camera": "pan_left"
+  },
+  {
+   "narration": "At sunrise, you notice something odd. Biscuit is hot, hungry, and shining like a tiny sun. And that gives Mia an idea.",
+   "set": "room",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "idle",
+     "emotion": "neutral"
+    },
+    {
+     "id": "mia",
+     "x": 0.6,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.85,
+     "y": 0.45,
+     "size": 0.8,
+     "anim": "none"
+    },
+    {
+     "kind": "exclaim",
+     "x": 0.6,
+     "y": 0.2,
+     "size": 0.8,
+     "anim": "float",
+     "at": 1.5
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "What if all that energy could be used? What if your pet black hole could power an entire city?",
+   "set": "city",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.65,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bolt",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 1.4,
+     "anim": "pulse"
+    }
+   ],
+   "texts": [
+    {
+     "text": "FREE ENERGY?",
+     "at": 0.25,
+     "style": "pop",
+     "size": 150
+    }
+   ],
+   "camera": "rise"
+  },
+  {
+   "narration": "By Friday, the news is everywhere. A scientist named Doctor Vega knocks on your door, and she looks very serious.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "shocked"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "idle",
+     "emotion": "neutral",
+     "enter": "drop"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "She explains it clearly. If we capture Biscuit's energy, every house on Earth could run on clean power, forever.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "happy"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "planet",
+     "x": 0.5,
+     "y": 0.28,
+     "size": 1.1,
+     "anim": "spin"
+    },
+    {
+     "kind": "bolt",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "float"
+    }
+   ],
+   "camera": "pan_left"
+  },
+  {
+   "narration": "No more oil. No more coal. Electric bills would become a funny story that grandparents tell their grandchildren.",
+   "set": "city",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "star",
+     "x": 0.25,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "spin"
+    },
+    {
+     "kind": "star",
+     "x": 0.8,
+     "y": 0.28,
+     "size": 0.9,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_out",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "You say yes, of course. In just one week, a giant lab is built around your tiny pet, glowing in the center.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "idle",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.75,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "vega",
+     "x": 0.5,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 1.8,
+     "anim": "none"
+    }
+   ],
+   "camera": "rise"
+  },
+  {
+   "narration": "His gamma rays heat giant panels. The panels boil water. The water spins turbines. And suddenly, an entire city lights up.",
+   "set": "city",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bolt",
+     "x": 0.5,
+     "y": 0.28,
+     "size": 1.8,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "rise",
+   "particles": "sparkles",
+   "sfx": [
+    "rise"
+   ]
+  },
+  {
+   "narration": "The world goes crazy. You are on every screen, every magazine, every phone. People call you the person who saved the planet.",
+   "set": "arena",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "flex",
+     "emotion": "smug",
+     "aura": "#ffd84a"
+    }
+   ],
+   "props": [
+    {
+     "kind": "crown",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Everybody loves Biscuit. Kids draw him. Toy companies sell plush black holes. And yes, you are completely and totally rich.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "dance",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.65,
+     "pose": "dance",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "coin",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "spin"
+    },
+    {
+     "kind": "coin",
+     "x": 0.82,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "spin"
+    },
+    {
+     "kind": "heart",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_out",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Day thirty. Everything is perfect. Then Doctor Vega walks into the lab at midnight, holding a tablet, and she is pale.",
+   "set": "lab",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "neutral"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "sad",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 1.5,
+     "anim": "none"
+    }
+   ],
+   "texts": [
+    {
+     "text": "DAY 30",
+     "at": 0.25,
+     "style": "slam",
+     "color": [
+      255,
+      90,
+      90
+     ]
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Every second, Biscuit loses a tiny bit of mass. And black holes follow a cruel rule. The less they weigh, the hotter they burn.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "point",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 1.1,
+     "anim": "none"
+    },
+    {
+     "kind": "flame",
+     "x": 0.5,
+     "y": 0.65,
+     "size": 0.8,
+     "anim": "float"
+    }
+   ],
+   "camera": "punch_in"
+  },
+  {
+   "narration": "So Biscuit is shrinking. Slowly at first. But each bit he loses makes him hotter, and hotter makes him shrink even faster.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "sad",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.72,
+     "y": 0.35,
+     "size": 1.2,
+     "anim": "pulse"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.3,
+     "y": 0.3,
+     "size": 0.6,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "It is like a snowball rolling downhill, except the snowball is made of fire. Vega checks the math three times. The answer never changes.",
+   "chars": [
+    {
+     "id": "vega",
+     "x": 0.35,
+     "pose": "sad",
+     "emotion": "sad"
+    },
+    {
+     "id": "hero",
+     "x": 0.65,
+     "pose": "idle",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "flame",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 1.2,
+     "anim": "float"
+    }
+   ],
+   "camera": "pan_right",
+   "tint": "#401010",
+   "tint_alpha": 0.3
+  },
+  {
+   "narration": "In about one year, Biscuit will stop shrinking. He will explode.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [],
+   "texts": [
+    {
+     "text": "BOOM?",
+     "at": 0.25,
+     "style": "slam",
+     "size": 260,
+     "color": [
+      255,
+      70,
+      70
+     ]
+    }
+   ],
+   "camera": "punch_in",
+   "fx": [
+    "shake",
+    "speedlines"
+   ],
+   "tint": "#ff0000",
+   "tint_alpha": 0.28
+  },
+  {
+   "narration": "Not like a bomb. Like a black hole running out of time, in one final flash that is brighter than any explosion ever made.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.15,
+     "pose": "fall",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "explosion",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 2.4,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "shake",
+   "fx": [
+    "flash"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "And it would happen right in the middle of your hometown. The countdown has started, and you are the only one who can stop it.",
+   "set": "ruins",
+   "time": "red",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "sad",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 1.1,
+     "anim": "pulse"
+    }
+   ],
+   "texts": [
+    {
+     "text": "1 YEAR LEFT",
+     "at": 0.25,
+     "style": "slam",
+     "size": 150,
+     "color": [
+      255,
+      90,
+      90
+     ]
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "embers"
+  },
+  {
+   "narration": "You gather the team and list every option. There are only three. Launch him into space, let him go, or feed him.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "idle",
+     "emotion": "neutral"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "neutral"
+    },
+    {
+     "id": "vega",
+     "x": 0.75,
+     "pose": "point",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "planet",
+     "x": 0.3,
+     "y": 0.2,
+     "size": 0.7,
+     "anim": "float"
+    },
+    {
+     "kind": "skull",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 0.7,
+     "anim": "float"
+    },
+    {
+     "kind": "heart",
+     "x": 0.7,
+     "y": 0.2,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_out"
+  },
+  {
+   "narration": "Option one. Fire Biscuit into space with a rocket, far away from Earth. But there is one tiny problem.",
+   "set": "space",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "planet",
+     "x": 0.75,
+     "y": 0.3,
+     "size": 1.4,
+     "anim": "spin"
+    },
+    {
+     "kind": "star",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.6,
+     "anim": "float"
+    }
+   ],
+   "camera": "pan_right"
+  },
+  {
+   "narration": "To hold him inside the rocket, you need the collar. The collar needs power, and the power comes from Biscuit himself.",
+   "set": "sky",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "idle",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "question",
+     "x": 0.7,
+     "y": 0.3,
+     "size": 1.2,
+     "anim": "float"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.25,
+     "y": 0.4,
+     "size": 0.7,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "And space is not empty. Biscuit would drift past planets and stars, and nobody could ever steer where he goes.",
+   "set": "space",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "float",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "orb",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 1.2,
+     "anim": "float",
+     "color": "#ffcc33"
+    },
+    {
+     "kind": "planet",
+     "x": 0.8,
+     "y": 0.35,
+     "size": 1.0,
+     "anim": "spin"
+    }
+   ],
+   "camera": "zoom_out",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Option two. Let him go. Open the collar and he falls straight through the floor, toward the center of the Earth.",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.55,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.8,
+     "y": 0.9,
+     "size": 1.2,
+     "anim": "none"
+    },
+    {
+     "kind": "exclaim",
+     "x": 0.2,
+     "y": 0.25,
+     "size": 0.9,
+     "anim": "float"
+    }
+   ],
+   "camera": "punch_in"
+  },
+  {
+   "narration": "He would swing back and forth through the planet like a pendulum, again and again, for millions of years.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "planet",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 2.0,
+     "anim": "none"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 0.4,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Could Biscuit eat the Earth? Surprisingly, no. His mouth is so tiny that swallowing even a mountain would take longer than the age of the universe.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "point",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "rock",
+     "x": 0.7,
+     "y": 0.4,
+     "size": 1.4,
+     "anim": "float"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.4,
+     "size": 0.5,
+     "anim": "none"
+    }
+   ],
+   "camera": "pan_left"
+  },
+  {
+   "narration": "But there is a catch. As long as he is loose, he keeps shrinking. And a year later, the explosion happens deep underground.",
+   "set": "ruins",
+   "time": "red",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "sad",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "explosion",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 1.4,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in",
+   "tint": "#401010",
+   "tint_alpha": 0.3
+  },
+  {
+   "narration": "Option three is the strangest of all. Feed him. If Biscuit eats exactly as much as he burns, he stops shrinking. Forever.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0.3,
+     "pose": "cheer",
+     "emotion": "smug"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 1.1,
+     "anim": "none"
+    },
+    {
+     "kind": "exclaim",
+     "x": 0.5,
+     "y": 0.15,
+     "size": 0.8,
+     "anim": "float"
+    }
+   ],
+   "texts": [
+    {
+     "text": "FEED HIM",
+     "at": 0.25,
+     "style": "slam",
+     "size": 190
+    }
+   ],
+   "camera": "punch_in"
+  },
+  {
+   "narration": "The math is simple. He needs only about four millionths of a gram every second. That is one grain of sand every couple of minutes.",
+   "chars": [
+    {
+     "id": "vega",
+     "x": 0.3,
+     "pose": "point",
+     "emotion": "smug"
+    },
+    {
+     "id": "hero",
+     "x": 0.7,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 0.5,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_out"
+  },
+  {
+   "narration": "But his mouth is a million times smaller than an atom. Throw sand at him, and almost every grain simply misses.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "sad"
+    },
+    {
+     "id": "mia",
+     "x": 0.65,
+     "pose": "sad",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.35,
+     "size": 0.4,
+     "anim": "none"
+    },
+    {
+     "kind": "star",
+     "x": 0.8,
+     "y": 0.3,
+     "size": 0.5,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "So Mia builds a machine. A tiny cannon that fires a thin beam of atoms straight into Biscuit, like threading a needle with a laser.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0.4,
+     "pose": "flex",
+     "emotion": "happy"
+    },
+    {
+     "id": "hero",
+     "x": 0.7,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bolt",
+     "x": 0.55,
+     "y": 0.25,
+     "size": 1.3,
+     "anim": "spin"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.9,
+     "y": 0.45,
+     "size": 0.6,
+     "anim": "none"
+    }
+   ],
+   "camera": "punch_in",
+   "sfx": [
+    "rise"
+   ]
+  },
+  {
+   "narration": "It takes weeks. Three explosions, two burnt eyebrows, and one very angry cafeteria, but finally, the cannon works.",
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0.35,
+     "pose": "sad",
+     "emotion": "sad"
+    },
+    {
+     "id": "hero",
+     "x": 0.65,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "explosion",
+     "x": 0.8,
+     "y": 0.3,
+     "size": 0.8,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_out",
+   "particles": "dust"
+  },
+  {
+   "narration": "Biscuit's glow dims. The temperature drops. The gamma rays fade away. For the first time in a month, he is calm.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 1.2,
+     "anim": "none"
+    }
+   ],
+   "camera": "rise",
+   "tint": "#2060ff",
+   "tint_alpha": 0.15,
+   "particles": "sparkles"
+  },
+  {
+   "narration": "You did it. You saved your pet, you saved the city, and you saved the world. Everyone cheers. The story is over.",
+   "set": "arena",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "cheer",
+     "emotion": "happy",
+     "aura": "#ffd84a"
+    }
+   ],
+   "props": [
+    {
+     "kind": "star",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 0.9,
+     "anim": "spin"
+    },
+    {
+     "kind": "star",
+     "x": 0.8,
+     "y": 0.3,
+     "size": 0.9,
+     "anim": "spin"
+    }
+   ],
+   "texts": [
+    {
+     "text": "SAVED?",
+     "at": 0.25,
+     "style": "pop",
+     "size": 190
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Except the story is not over. Because somebody powerful has been watching, and they have very different plans for Biscuit.",
+   "set": "lab",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "neutral"
+    },
+    {
+     "id": "general",
+     "x": 0.7,
+     "pose": "idle",
+     "emotion": "angry",
+     "enter": "drop"
+    }
+   ],
+   "props": [],
+   "camera": "zoom_in",
+   "tint": "#101830",
+   "tint_alpha": 0.3,
+   "sfx": [
+    "rise"
+   ]
+  },
+  {
+   "narration": "A general arrives with soldiers and a signed order. Biscuit is now national property, and he will be moved to a secret base.",
+   "set": "desert",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "sad",
+     "emotion": "shocked"
+    },
+    {
+     "id": "general",
+     "x": 0.7,
+     "pose": "point",
+     "emotion": "angry"
+    }
+   ],
+   "props": [],
+   "camera": "pan_right",
+   "particles": "dust"
+  },
+  {
+   "narration": "You argue. You beg. But the general only smiles. A pet that makes this much energy, he says, can also be a weapon.",
+   "set": "lab",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "punch",
+     "emotion": "angry"
+    },
+    {
+     "id": "general",
+     "x": 0.78,
+     "pose": "idle",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "sword",
+     "x": 0.58,
+     "y": 0.25,
+     "size": 1.0,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Think about it. A black hole that can be aimed, fired, and thrown. Nothing on Earth could ever stop it.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "general",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "smug",
+     "aura": "#ff4040"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.2,
+     "y": 0.4,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "explosion",
+     "x": 0.82,
+     "y": 0.4,
+     "size": 1.2,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "punch_in",
+   "fx": [
+    "speedlines"
+   ]
+  },
+  {
+   "narration": "They load Biscuit into a truck, and you watch him disappear into the desert, while his feeding cannon is left behind.",
+   "set": "desert",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "sad",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "rock",
+     "x": 0.8,
+     "y": 0.55,
+     "size": 0.7,
+     "anim": "float"
+    }
+   ],
+   "camera": "pan_left",
+   "particles": "dust"
+  },
+  {
+   "narration": "Mia looks at the cannon. Then at you. Then at the clock. He will starve in nine days, she whispers.",
+   "set": "lab",
+   "time": "night",
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0.35,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "hero",
+     "x": 0.65,
+     "pose": "idle",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 1.2,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Nine days. If nobody feeds him, Biscuit will shrink, burn hotter, and blow up the entire base, and everything around it.",
+   "set": "desert",
+   "time": "red",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "sad",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "kind": "explosion",
+     "x": 0.5,
+     "y": 0.35,
+     "size": 1.8,
+     "anim": "pulse"
+    }
+   ],
+   "texts": [
+    {
+     "text": "9 DAYS",
+     "at": 0.25,
+     "style": "slam",
+     "size": 200,
+     "color": [
+      255,
+      80,
+      80
+     ]
+    }
+   ],
+   "camera": "punch_in",
+   "tint": "#ff2200",
+   "tint_alpha": 0.2
+  },
+  {
+   "narration": "You could try to tell the general. But he will never listen. So there is only one way left. You have to break in.",
+   "set": "lab",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "point",
+     "emotion": "smug"
+    },
+    {
+     "id": "mia",
+     "x": 0.7,
+     "pose": "cheer",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "exclaim",
+     "x": 0.55,
+     "y": 0.2,
+     "size": 0.9,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "You and Mia steal the cannon, load it into a van, and drive through the night, away from the city lights.",
+   "set": "forest",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.15,
+     "pose": "run",
+     "emotion": "smug",
+     "to_x": 0.75
+    },
+    {
+     "id": "mia",
+     "x": 0.05,
+     "pose": "run",
+     "emotion": "happy",
+     "to_x": 0.55
+    }
+   ],
+   "props": [],
+   "camera": "pan_left",
+   "particles": "dust"
+  },
+  {
+   "narration": "Doctor Vega joins you at the last moment. She hands you a badge and says, I always wanted to commit a tiny crime.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "happy"
+    },
+    {
+     "id": "vega",
+     "x": 0.65,
+     "pose": "cheer",
+     "emotion": "smug",
+     "enter": "pop"
+    }
+   ],
+   "props": [
+    {
+     "kind": "star",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 0.7,
+     "anim": "float"
+    }
+   ],
+   "camera": "static"
+  },
+  {
+   "narration": "The base is huge. Fences, cameras, guards, and tanks. And somewhere inside, Biscuit is glowing, getting hotter every hour.",
+   "set": "desert",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "shocked"
+    },
+    {
+     "id": "vega",
+     "x": 0.7,
+     "pose": "idle",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "flame",
+     "x": 0.88,
+     "y": 0.5,
+     "size": 0.8,
+     "anim": "float"
+    }
+   ],
+   "camera": "pan_right",
+   "particles": "dust"
+  },
+  {
+   "narration": "Mia hacks the front gate. Vega fakes the badges. And you? Your job is to act natural, which turns out to be the hardest part.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.55,
+     "pose": "flex",
+     "emotion": "smug"
+    },
+    {
+     "id": "vega",
+     "x": 0.8,
+     "pose": "idle",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "question",
+     "x": 0.3,
+     "y": 0.25,
+     "size": 0.7,
+     "anim": "float",
+     "at": 1.8
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Inside the hangar, Biscuit floats in a giant steel cage. The metal glows red-hot, and the guards stand far, far away.",
+   "set": "lab",
+   "time": "red",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "idle",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.65,
+     "y": 0.3,
+     "size": 1.7,
+     "anim": "none"
+    },
+    {
+     "kind": "flame",
+     "x": 0.9,
+     "y": 0.6,
+     "size": 0.7,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_in",
+   "tint": "#ff3010",
+   "tint_alpha": 0.18,
+   "particles": "embers"
+  },
+  {
+   "narration": "Do not let him get any hotter, a scientist shouts. We cannot hold the cage much longer! Alarms begin to scream everywhere.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "shock",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.8,
+     "y": 0.3,
+     "size": 1.6,
+     "anim": "none"
+    },
+    {
+     "kind": "exclaim",
+     "x": 0.55,
+     "y": 0.2,
+     "size": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "shake",
+   "fx": [
+    "quake",
+    "speedlines"
+   ],
+   "tint": "#ff0000",
+   "tint_alpha": 0.25
+  },
+  {
+   "narration": "You raise the cannon and aim it at Biscuit. But the general walks in behind you, and he is not alone.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "point",
+     "emotion": "smug"
+    },
+    {
+     "id": "general",
+     "x": 0.78,
+     "pose": "idle",
+     "emotion": "angry",
+     "enter": "drop"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 1.2,
+     "anim": "none"
+    }
+   ],
+   "camera": "punch_in"
+  },
+  {
+   "narration": "Put it down, he says. You are trespassing. But as he speaks, the cage begins to crack, and the ground starts to shake.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "angry"
+    },
+    {
+     "id": "general",
+     "x": 0.7,
+     "pose": "point",
+     "emotion": "angry"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 1.3,
+     "anim": "none"
+    },
+    {
+     "kind": "rock",
+     "x": 0.12,
+     "y": 0.7,
+     "size": 0.6,
+     "anim": "float"
+    }
+   ],
+   "camera": "shake",
+   "fx": [
+    "quake"
+   ]
+  },
+  {
+   "narration": "He is about to explode, you shout. Do you want to be standing here when it happens? The general hesitates. Just for one second.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "point",
+     "emotion": "angry"
+    },
+    {
+     "id": "general",
+     "x": 0.7,
+     "pose": "shock",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [],
+   "texts": [
+    {
+     "text": "ONE SECOND",
+     "at": 0.25,
+     "style": "slam",
+     "size": 170
+    }
+   ],
+   "camera": "punch_in",
+   "tint": "#2040a0",
+   "tint_alpha": 0.2
+  },
+  {
+   "narration": "That second is all you need. You hit the switch, and a thin beam of atoms flies straight into the heart of Biscuit.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "punch",
+     "emotion": "angry"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bolt",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 1.4,
+     "anim": "pulse"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.45,
+     "size": 1.3,
+     "anim": "none"
+    }
+   ],
+   "camera": "punch_in",
+   "fx": [
+    "flash",
+    "speedlines"
+   ],
+   "sfx": [
+    "boom"
+   ]
+  },
+  {
+   "narration": "Nothing happens. For three long seconds, nothing at all. The cage keeps glowing, and Mia holds her breath.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "shocked"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.78,
+     "y": 0.3,
+     "size": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in",
+   "tint": "#ff3010",
+   "tint_alpha": 0.2
+  },
+  {
+   "narration": "Then the glow flickers. The red fades to orange. The orange fades to yellow, and the shaking finally stops.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.78,
+     "y": 0.3,
+     "size": 1.3,
+     "anim": "none"
+    }
+   ],
+   "camera": "zoom_out",
+   "tint": "#2080ff",
+   "tint_alpha": 0.12,
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Biscuit settles into the middle of the cage, calm and quiet, like a cat after a very, very long nap.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.25,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.5,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "vega",
+     "x": 0.75,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 0.8,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "rise",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "The general lowers his weapon. He looks at the cage, then at you, and finally he says one word. Impressive.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "general",
+     "x": 0.68,
+     "pose": "idle",
+     "emotion": "smug"
+    },
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "smug"
+    }
+   ],
+   "props": [],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Slowly, he agrees. Biscuit will not be a weapon. He will be a power source, shared with every country on Earth.",
+   "set": "arena",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "general",
+     "x": 0.65,
+     "pose": "point",
+     "emotion": "neutral"
+    },
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "planet",
+     "x": 0.5,
+     "y": 0.28,
+     "size": 1.3,
+     "anim": "spin"
+    }
+   ],
+   "camera": "zoom_out"
+  },
+  {
+   "narration": "That is the deal. No weapons, no secrets, and one more rule. Biscuit stays with you, because he trusts only you.",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.7,
+     "y": 0.45,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.55,
+     "y": 0.28,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "One year later, Biscuit powers half the planet. The air is cleaner, the oceans are cooler, and nobody remembers oil.",
+   "set": "city",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bolt",
+     "x": 0.3,
+     "y": 0.3,
+     "size": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "kind": "planet",
+     "x": 0.75,
+     "y": 0.3,
+     "size": 1.0,
+     "anim": "spin"
+    }
+   ],
+   "camera": "rise",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "Your lab has a new feeding cannon, a backup cannon, and a backup for the backup. Mia insists on at least five.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0.3,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "hero",
+     "x": 0.7,
+     "pose": "idle",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "bolt",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 0.8,
+     "anim": "float"
+    },
+    {
+     "kind": "bolt",
+     "x": 0.4,
+     "y": 0.4,
+     "size": 0.5,
+     "anim": "float"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.85,
+     "y": 0.3,
+     "size": 0.6,
+     "anim": "none"
+    }
+   ],
+   "camera": "pan_right"
+  },
+  {
+   "narration": "Doctor Vega won a huge science prize. The general retired, and now grows tomatoes. Every Sunday, he calls to ask about Biscuit.",
+   "set": "forest",
+   "time": "day",
+   "chars": [
+    {
+     "id": "vega",
+     "x": 0.3,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "general",
+     "x": 0.7,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "crown",
+     "x": 0.3,
+     "y": 0.2,
+     "size": 0.7,
+     "anim": "pulse"
+    },
+    {
+     "kind": "star",
+     "x": 0.7,
+     "y": 0.3,
+     "size": 0.6,
+     "anim": "float"
+    }
+   ],
+   "camera": "zoom_out",
+   "particles": "dust"
+  },
+  {
+   "narration": "And Biscuit? He is exactly the same size as the day you met him, still glowing, still hungry, and still pretty cute.",
+   "set": "room",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "idle",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.7,
+     "y": 0.45,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.55,
+     "y": 0.28,
+     "size": 0.6,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "But there is one last thing the scientists found, and it makes your blood run cold.",
+   "set": "room",
+   "time": "night",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "idle",
+     "emotion": "shocked"
+    }
+   ],
+   "props": [],
+   "camera": "zoom_in",
+   "tint": "#101840",
+   "tint_alpha": 0.3,
+   "sfx": [
+    "rise"
+   ]
+  },
+  {
+   "narration": "Biscuit does not only pull things inward. He pulls on time, too. Near him, every second runs slower than it does for everyone else.",
+   "set": "void",
+   "time": "void",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.3,
+     "pose": "idle",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.7,
+     "y": 0.35,
+     "size": 1.6,
+     "anim": "spin"
+    },
+    {
+     "kind": "blackhole",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 0.5,
+     "anim": "none"
+    }
+   ],
+   "texts": [
+    {
+     "text": "TIME SLOWS",
+     "at": 0.25,
+     "style": "pop",
+     "size": 140
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "After a year of sitting beside him every day, you have aged a few seconds less than Mia. Barely noticeable. But real.",
+   "set": "room",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "idle",
+     "emotion": "smug"
+    },
+    {
+     "id": "mia",
+     "x": 0.65,
+     "pose": "idle",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.9,
+     "y": 0.5,
+     "size": 0.7,
+     "anim": "none"
+    },
+    {
+     "kind": "clock",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "pan_right"
+  },
+  {
+   "narration": "So in a way, your pet is also a tiny time machine, and with every single day, you drift a little farther into the future.",
+   "set": "sky",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "float",
+     "emotion": "happy",
+     "aura": "#8a5cff"
+    }
+   ],
+   "props": [
+    {
+     "kind": "clock",
+     "x": 0.2,
+     "y": 0.3,
+     "size": 1.0,
+     "anim": "spin"
+    },
+    {
+     "kind": "clock",
+     "x": 0.82,
+     "y": 0.25,
+     "size": 0.8,
+     "anim": "spin"
+    }
+   ],
+   "camera": "rise",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "So, what would really happen if you had a pet black hole? You would become famous, nearly blow up your city, and save the world.",
+   "set": "city",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.5,
+     "pose": "flex",
+     "emotion": "smug"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.22,
+     "y": 0.4,
+     "size": 0.8,
+     "anim": "none"
+    },
+    {
+     "kind": "explosion",
+     "x": 0.8,
+     "y": 0.35,
+     "size": 0.9,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "You would also learn that every powerful thing needs care, patience, and a friend who can build a cannon out of spare parts.",
+   "set": "lab",
+   "time": "day",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "cheer",
+     "emotion": "happy"
+    },
+    {
+     "id": "mia",
+     "x": 0.65,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "heart",
+     "x": 0.5,
+     "y": 0.25,
+     "size": 0.9,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_out",
+   "particles": "sparkles"
+  },
+  {
+   "narration": "But here is the real question. Knowing everything you know now, would you keep Biscuit, or would you give him away?",
+   "set": "room",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "pose": "idle",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.7,
+     "y": 0.45,
+     "size": 1.0,
+     "anim": "none"
+    },
+    {
+     "kind": "question",
+     "x": 0.55,
+     "y": 0.22,
+     "size": 1.0,
+     "anim": "float"
+    }
+   ],
+   "texts": [
+    {
+     "text": "KEEP OR GIVE?",
+     "at": 0.25,
+     "style": "slam",
+     "size": 150
+    }
+   ],
+   "camera": "zoom_in"
+  },
+  {
+   "narration": "Let me know in the comments. And if you enjoyed this story, subscribe, because next time, we ask what if you could never stop growing.",
+   "chars": [
+    {
+     "id": "hero",
+     "x": 0.4,
+     "pose": "cheer",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "blackhole",
+     "x": 0.72,
+     "y": 0.45,
+     "size": 0.9,
+     "anim": "none"
+    },
+    {
+     "kind": "heart",
+     "x": 0.55,
+     "y": 0.25,
+     "size": 0.7,
+     "anim": "pulse"
+    }
+   ],
+   "camera": "zoom_out",
+   "fade_out": true,
+   "particles": "sparkles"
+  }
+ ]
+}
