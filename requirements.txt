@@ -1,8 +1,12 @@
-edge-tts>=7.3.1
-feedparser
-imageio-ffmpeg
-python-dotenv
-httpx
+edge-tts
+faster-whisper
+requests
+midiutil
 google-api-python-client
 google-auth-oauthlib
-flask
+python-dotenv
+# used by the pure-Python synth fallback in music_gen.py
+numpy
+scipy
+# used by ball_sim.py to draw frames
+pillow

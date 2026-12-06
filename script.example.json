@@ -1,0 +1,21 @@
+{
+  "format": "short",
+  "mood": "mysterious",
+  "title": "Octopuses Have 3 Hearts (And It Gets Weirder)",
+  "description": "Octopuses have three hearts, blue blood, and a brain in every arm. Here's why they're the closest thing to aliens on Earth.\n\n#octopus #facts #ocean",
+  "tags": ["octopus", "ocean", "animal facts", "science", "marine biology", "did you know"],
+  "voiceover_text": "Wait. Octopuses have three hearts, and that's not even the weird part. Two hearts pump blood to the gills. The third sends it to the rest of the body. And when an octopus swims, that main heart stops beating. That's why they'd rather crawl than swim, because swimming literally exhausts them. Now the blood. It's blue, because octopuses use copper instead of iron to carry oxygen. Copper works better in cold, low-oxygen water, which is exactly where they live. And the brain? Two thirds of an octopus's neurons aren't in its head. They're in its arms. Each arm can taste, touch, and make decisions on its own, even after it's detached. Three hearts, blue blood, and nine brains. Octopuses aren't just strange animals. They're the closest thing to aliens we have on Earth. Follow for more.",
+  "scenes": [
+    {"search_query": "octopus underwater", "duration": 4},
+    {"search_query": "heart beating", "duration": 5},
+    {"search_query": "octopus swimming", "duration": 5},
+    {"search_query": "crab crawling seabed", "duration": 4},
+    {"search_query": "blue liquid", "duration": 5},
+    {"search_query": "cold deep ocean", "duration": 5},
+    {"search_query": "brain neurons", "duration": 4},
+    {"search_query": "octopus tentacle", "duration": 5},
+    {"search_query": "coral reef creature", "duration": 5},
+    {"search_query": "alien planet", "duration": 4},
+    {"search_query": "ocean sunset", "duration": 4}
+  ]
+}
