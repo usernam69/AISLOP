@@ -83,6 +83,25 @@ def decode(path: Path, sr: int) -> np.ndarray:
     return np.frombuffer(res.stdout, np.float32).copy()
 
 
+_PIPER = None
+PIPER_VOICE = "en/en_US/ryan/high/en_US-ryan-high"      # free local neural voice (rhasspy/piper-voices)
+
+
+def piper_synth(text: str, out: Path) -> None:
+    """Offline neural TTS with Piper; downloads the voice into assets/voices on first use."""
+    global _PIPER
+    import wave
+    if _PIPER is None:
+        from huggingface_hub import hf_hub_download
+        from piper import PiperVoice
+        files = [hf_hub_download("rhasspy/piper-voices", PIPER_VOICE + ext, local_dir=str(ROOT / "assets" / "voices"))
+                 for ext in (".onnx", ".onnx.json")]
+        _PIPER = PiperVoice.load(files[0])
+    from piper import SynthesisConfig
+    with wave.open(str(out), "wb") as wf:
+        _PIPER.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.97, noise_scale=0.6, noise_w_scale=0.7))
+
+
 def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
     """Return a cached 44.1 kHz mono wav of `text`."""
     key = hashlib.sha1(f"{engine}|{voice}|{rate}|{text}".encode()).hexdigest()[:16]
@@ -92,7 +111,9 @@ def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
     if wav.exists() and wav.stat().st_size > 2000:
         return wav
     raw = cache / f"{key}.raw"
-    if engine == "espeak":
+    if engine == "piper":
+        piper_synth(text, raw)
+    elif engine == "espeak":
         subprocess.run(["espeak-ng", "-v", "en-us", "-s", "165", "-w", str(raw), text], check=True)
     else:
         import asyncio
@@ -424,7 +445,7 @@ def make_thumbnail(story: dict, jobs: list[dict], out: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--story", default="story.json")
-    ap.add_argument("--tts", choices=["edge", "espeak"], default="edge")
+    ap.add_argument("--tts", choices=["edge", "piper", "espeak"], default="edge")
     ap.add_argument("--scale", type=float, default=1.0, help="output scale (0.5 = 960x540 preview)")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--limit", type=int, default=0, help="only the first N scenes (preview)")
