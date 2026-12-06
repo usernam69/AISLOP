@@ -469,8 +469,12 @@ def main() -> int:
     todo = [j for j in jobs if not (Path(j["out"]).exists())]
     log(f"    {len(jobs) - len(todo)} cached, {len(todo)} to render")
     done = 0
-    with mp.Pool(args.workers) as pool:
-        for r in pool.imap_unordered(render_scene, todo):
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    # (a dead worker raises BrokenProcessPool here instead of hanging forever like multiprocessing.Pool)
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        futs = [pool.submit(render_scene, j) for j in todo]
+        for fut in as_completed(futs):
+            r = fut.result()
             done += 1
             if done % 5 == 0 or done == len(todo):
                 log(f"    scene {r} done ({done}/{len(todo)})")
