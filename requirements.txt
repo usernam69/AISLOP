@@ -8,3 +8,5 @@ python-dotenv
 # used by the pure-Python synth fallback in music_gen.py
 numpy
 scipy
+# used by ball_sim.py to draw frames
+pillow

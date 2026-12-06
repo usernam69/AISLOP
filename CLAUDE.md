@@ -32,6 +32,17 @@ stock footage (Pixabay), word-level captions (faster-whisper) and renders with F
 2. **Run** `python pipeline.py --format long`.
 3. **Verify** `output/final_long.mp4` rendered cleanly, then **ask the user whether to upload** it with `python pipeline.py --format long --upload`.
 
+## Trigger: "Create a ball simulator Short" (procedural, no stock footage or voiceover)
+
+Uses `ball_sim.py` instead of `pipeline.py`; it needs no `script.json`, no Pixabay key and no internet.
+
+1. **Run** `python ball_sim.py` (about 90 s). Output: `output/ball_short.mp4`, 1080x1920, 30 s.
+   - Gimmick: one ball in a neon ring; every wall bounce spawns another ball (counter on screen), each bounce plays a pentatonic note over `energetic` music, and the last 4 s pull everything back into one ball so the Short loops.
+   - Tweaks: `--seed N` (different chaos), `--cap N` (max balls), `--spawn-cd S` (lower = faster growth), `--duration S`, `--mood ...`. `--dry-run` prints the ball-count timeline without rendering.
+   - For a *different* ball gimmick, edit `Sim` (physics rules) and the text in `render()` in `ball_sim.py`, and update `METADATA` (title/description/tags).
+2. **Verify** as in "Verification" (1080x1920, h264 + aac, 30 fps, 30 s) and look at frames near 1 s, 15 s and 29.9 s: counter and text readable, first and last frames match.
+3. **Ask the user whether to upload**; `python ball_sim.py --upload` uses the same private upload as `pipeline.py`.
+
 ## `script.json` schema
 
 ```json
@@ -66,6 +77,7 @@ See `script.example.json` for a complete Short.
 ## Files
 
 - `pipeline.py` orchestrator (`--format short|long`, `--upload`, `--script path`)
+- `ball_sim.py` procedural ball-simulator Short (`--seed`, `--cap`, `--spawn-cd`, `--duration`, `--upload`)
 - `music_gen.py` standalone music generator (`--mood`, `--duration`, `--output`); also usable on its own
 - `script.json` written by Claude per video; `temp/` working files; `output/` finished videos
 - `assets/` auto-downloaded SoundFont; `.env`, `client_secrets.json`, `token.json` are secrets and are git-ignored
