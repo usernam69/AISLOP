@@ -32,7 +32,7 @@ from story_art import GROUND_Y, H, W
 
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "temp" / "story"
-VERSION = "2"           # bump to invalidate cached scene clips (2 = soft 3D shading + parallax)
+VERSION = "3"           # bump to invalidate cached scene clips (3 = smug faces lip-sync)
 PARALLAX = 0.6          # far backdrop moves this fraction of the camera motion
 SR = 44100
 
@@ -71,6 +71,12 @@ def load_story(path: Path) -> dict:
             if ch["id"] not in st["characters"]:
                 sys.exit(f"scene {i + 1}: unknown character {ch['id']!r}")
         sc.setdefault("narration", "")
+        for ln in sc.get("lines", []):
+            who = ln.get("who")
+            if who and who not in st["characters"] and not ln.get("voice"):
+                sys.exit(f"scene {i + 1}: line by unknown character {who!r} (define it or give the line a \"voice\")")
+        if sc.get("lines") and " ".join(ln.get("text", "") for ln in sc["lines"]).split() != sc["narration"].split():
+            log(f"    warning: scene {i + 1}: `lines` do not add up to `narration` (other voice engines read `narration`)")
         prev = sc
     return st
 
@@ -179,6 +185,54 @@ def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-ar", str(SR), "-ac", "1", str(wav)], check=True)
     raw.unlink(missing_ok=True)
     return wav
+
+
+LINE_GAP = 0.18      # seconds of silence between voices inside one scene
+
+
+def scene_audio(sc: dict, voice: str, rate: str, engine: str, characters: dict) -> tuple[Path | None, list]:
+    """Voice one scene. Returns (wav, segments) with segments = [(start_s, end_s, who)], who = character id or None.
+
+    With `lines` in the scene and the kokoro engine, every line is voiced by its speaker (`who` -> that
+    character's `voice`, or a per-line `voice`; no `who` = the narrator) and the parts are joined with short
+    pauses. Other engines have one voice, so they read the plain `narration`.
+    """
+    text = sc["narration"].strip()
+    lines = [ln for ln in sc.get("lines", []) if ln.get("text", "").strip()]
+    if not text and not lines:
+        return None, []
+    if not lines or engine != "kokoro":
+        return tts_scene(text or " ".join(ln["text"].strip() for ln in lines), voice, rate, engine), [(0.0, 1e9, None)]
+    parts, segs, cast, t = [], [], [], 0.0
+    gap = np.zeros(int(LINE_GAP * SR), np.float32)
+    from scipy.io import wavfile
+    for k, ln in enumerate(lines):
+        who = ln.get("who")
+        v = ln.get("voice") or (characters.get(who, {}).get("voice") if who else None) or voice
+        cast.append([ln["text"].strip(), v])
+        wav = tts_scene(ln["text"].strip(), v, rate, engine)
+        a = decode(wav, SR)
+        if k:
+            parts.append(gap)
+            t += LINE_GAP
+        parts.append(a)
+        segs.append((t, t + len(a) / SR, who))
+        t += len(a) / SR
+    key = hashlib.sha1(json.dumps([engine, rate, LINE_GAP, cast]).encode()).hexdigest()[:16]
+    out = WORK / "tts" / f"multi_{key}.wav"
+    if not out.exists():
+        wavfile.write(str(out), SR, np.concatenate(parts).astype(np.float32))
+    return out, segs
+
+
+def frame_speakers(segs: list, frames: int, fps: int, default) -> list:
+    """Who lip-syncs on every frame: the speaker of the line being spoken (narrator lines -> `default`)."""
+    out = []
+    for f in range(frames):
+        t = f / fps
+        who = next((w for a, b, w in segs if a - 0.05 <= t < b + 0.1), None)
+        out.append(who if who is not None else default)
+    return out
 
 
 def mouth_levels(audio16k: np.ndarray, frames: int, fps: int) -> list[int]:
@@ -348,8 +402,7 @@ def compose_frame(job: dict, f: int) -> Image.Image:
     for p in sc.get("props", []):
         if not p.get("front"):
             draw_prop(world, mask, p, t)
-    narrator = next((cid for cid, c in st_chars.items() if c.get("narrator")), None)
-    speaker = sc.get("speaker", narrator)
+    speaker = job["speakers"][min(f, len(job["speakers"]) - 1)] if job.get("speakers") else None
     mouth = job["mouth"][min(f, len(job["mouth"]) - 1)] if job["mouth"] else 0
     for ch in sc["chars"]:
         draw_character(world, mask, st_chars[ch["id"]], ch, t, u, mouth, ch["id"] == speaker)
@@ -556,15 +609,21 @@ def main() -> int:
     # 1. voice + timing
     label = {"edge": voice, "kokoro": voice, "piper": PIPER_VOICE.rsplit("/", 1)[-1], "espeak": "en-us", "eleven": "pre-generated"}[args.tts]
     log(f"[1/5] Voiceover ({args.tts}, {label}): {len(scenes)} scenes")
+    narrator = next((cid for cid, c in story["characters"].items() if c.get("narrator")), None)
+    cast = ", ".join(f"{cid}={c['voice']}" for cid, c in story["characters"].items() if c.get("voice"))
+    if args.tts == "kokoro" and cast:
+        log(f"    character voices: {cast}")
     jobs, wavs, starts, t0 = [], [], [], 0.0
     for i, sc in enumerate(scenes):
-        text = sc["narration"].strip()
-        wav = tts_scene(text, voice, rate, args.tts) if text else None
+        wav, segs = scene_audio(sc, voice, rate, args.tts, story["characters"])
         dur = (len(decode(wav, 16000)) / 16000 if wav else 0.0)
         frames = max(int(math.ceil((dur + sc.get("pad", 0.45)) * fps)), int(sc.get("hold", 2.0) * fps) if not wav else 0, int(1.2 * fps))
         mouth = mouth_levels(decode(wav, 16000), frames, fps) if wav else []
-        key = hashlib.sha1(json.dumps([VERSION, sc, story["characters"], frames, fps, [ow, oh], mouth], sort_keys=True).encode()).hexdigest()[:16]
+        speakers = frame_speakers(segs, frames, fps, sc.get("speaker", narrator)) if wav else []
+        key = hashlib.sha1(json.dumps([VERSION, sc, story["characters"], frames, fps, [ow, oh], mouth, speakers],
+                                      sort_keys=True).encode()).hexdigest()[:16]
         jobs.append({"idx": i, "scene": sc, "characters": story["characters"], "frames": frames, "fps": fps, "mouth": mouth,
+                     "speakers": speakers,
                      "size": (ow, oh), "out": str(WORK / "clips" / f"{i:03d}_{key}.mp4")})
         wavs.append(wav)
         starts.append(t0)
@@ -655,7 +714,9 @@ def main() -> int:
 
     thumb = out.with_name("story_thumbnail.png")
     make_thumbnail(story, jobs, thumb)
-    log(f"Rendered: {out.relative_to(ROOT)}  ({total / 60:.1f} min)  thumbnail: {thumb.relative_to(ROOT)}")
+    def show(path: Path) -> str:     # --output may point outside the repo
+        return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+    log(f"Rendered: {show(out)}  ({total / 60:.1f} min)  thumbnail: {show(thumb)}")
 
     if args.upload:
         try:

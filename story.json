@@ -12,6 +12,7 @@
   "story time"
  ],
  "mood": "cinematic",
+ "kokoro_voice": "am_liam",
  "thumbnail_text": "PET BLACK HOLE",
  "thumbnail_scene": 31,
  "characters": {
@@ -29,7 +30,8 @@
    "hair": "bob",
    "hair_color": "#7a3b1d",
    "shirt": "#ec4899",
-   "pants": "#334155"
+   "pants": "#334155",
+   "voice": "af_bella"
   },
   "vega": {
    "skin": "#f5d3b3",
@@ -37,7 +39,8 @@
    "hair_color": "#9ca3af",
    "shirt": "#e5e7eb",
    "pants": "#1f2937",
-   "accessory": "glasses"
+   "accessory": "glasses",
+   "voice": "bf_emma"
   },
   "general": {
    "skin": "#e0b08a",
@@ -45,7 +48,8 @@
    "hair_color": "#222222",
    "shirt": "#3f6212",
    "pants": "#1c2a10",
-   "emblem": "#facc15"
+   "emblem": "#facc15",
+   "voice": "am_onyx"
   }
  },
  "scenes": [
@@ -331,7 +335,16 @@
      "at": 1.2
     }
    ],
-   "camera": "zoom_in"
+   "camera": "zoom_in",
+   "lines": [
+    {
+     "text": "Mia cannot help herself. She grabs a sock and asks the question everyone is thinking."
+    },
+    {
+     "who": "mia",
+     "text": "Can we feed him?"
+    }
+   ]
   },
   {
    "narration": "The sock drifts toward Biscuit. It does not fall in. It stretches, thinner and thinner, like a noodle, and then it is gone.",
@@ -858,7 +871,13 @@
      "size": 150
     }
    ],
-   "camera": "rise"
+   "camera": "rise",
+   "lines": [
+    {
+     "who": "mia",
+     "text": "What if all that energy could be used? What if your pet black hole could power an entire city?"
+    }
+   ]
   },
   {
    "narration": "By Friday, the news is everywhere. A scientist named Doctor Vega knocks on your door, and she looks very serious.",
@@ -922,7 +941,16 @@
      "anim": "float"
     }
    ],
-   "camera": "pan_left"
+   "camera": "pan_left",
+   "lines": [
+    {
+     "text": "She explains it clearly."
+    },
+    {
+     "who": "vega",
+     "text": "If we capture Biscuit's energy, every house on Earth could run on clean power, forever."
+    }
+   ]
   },
   {
    "narration": "No more oil. No more coal. Electric bills would become a funny story that grandparents tell their grandchildren.",
@@ -953,7 +981,13 @@
     }
    ],
    "camera": "zoom_out",
-   "particles": "sparkles"
+   "particles": "sparkles",
+   "lines": [
+    {
+     "who": "vega",
+     "text": "No more oil. No more coal. Electric bills would become a funny story that grandparents tell their grandchildren."
+    }
+   ]
   },
   {
    "narration": "You say yes, of course. In just one week, a giant lab is built around your tiny pet, glowing in the center.",
@@ -1911,7 +1945,23 @@
      "anim": "float"
     }
    ],
-   "camera": "zoom_in"
+   "camera": "zoom_in",
+   "lines": [
+    {
+     "text": "You argue. You beg. But the general only smiles."
+    },
+    {
+     "who": "general",
+     "text": "A pet that makes this much energy,"
+    },
+    {
+     "text": "he says,"
+    },
+    {
+     "who": "general",
+     "text": "can also be a weapon."
+    }
+   ]
   },
   {
    "narration": "Think about it. A black hole that can be aimed, fired, and thrown. Nothing on Earth could ever stop it.",
@@ -1945,6 +1995,12 @@
    "camera": "punch_in",
    "fx": [
     "speedlines"
+   ],
+   "lines": [
+    {
+     "who": "general",
+     "text": "Think about it. A black hole that can be aimed, fired, and thrown. Nothing on Earth could ever stop it."
+    }
    ]
   },
   {
@@ -1998,7 +2054,19 @@
      "anim": "pulse"
     }
    ],
-   "camera": "zoom_in"
+   "camera": "zoom_in",
+   "lines": [
+    {
+     "text": "Mia looks at the cannon. Then at you. Then at the clock."
+    },
+    {
+     "who": "mia",
+     "text": "He will starve in nine days,"
+    },
+    {
+     "text": "she whispers."
+    }
+   ]
   },
   {
    "narration": "Nine days. If nobody feeds him, Biscuit will shrink, burn hotter, and blow up the entire base, and everything around it.",
@@ -2117,7 +2185,16 @@
      "anim": "float"
     }
    ],
-   "camera": "static"
+   "camera": "static",
+   "lines": [
+    {
+     "text": "Doctor Vega joins you at the last moment. She hands you a badge and says,"
+    },
+    {
+     "who": "vega",
+     "text": "I always wanted to commit a tiny crime."
+    }
+   ]
   },
   {
    "narration": "The base is huge. Fences, cameras, guards, and tanks. And somewhere inside, Biscuit is glowing, getting hotter every hour.",
@@ -2260,7 +2337,25 @@
     "speedlines"
    ],
    "tint": "#ff0000",
-   "tint_alpha": 0.25
+   "tint_alpha": 0.25,
+   "lines": [
+    {
+     "who": "scientist",
+     "voice": "am_eric",
+     "text": "Do not let him get any hotter,"
+    },
+    {
+     "text": "a scientist shouts."
+    },
+    {
+     "who": "scientist",
+     "voice": "am_eric",
+     "text": "We cannot hold the cage much longer!"
+    },
+    {
+     "text": "Alarms begin to scream everywhere."
+    }
+   ]
   },
   {
    "narration": "You raise the cannon and aim it at Biscuit. But the general walks in behind you, and he is not alone.",
@@ -2325,6 +2420,22 @@
    "camera": "shake",
    "fx": [
     "quake"
+   ],
+   "lines": [
+    {
+     "who": "general",
+     "text": "Put it down,"
+    },
+    {
+     "text": "he says."
+    },
+    {
+     "who": "general",
+     "text": "You are trespassing."
+    },
+    {
+     "text": "But as he speaks, the cage begins to crack, and the ground starts to shake."
+    }
    ]
   },
   {
@@ -2510,7 +2621,16 @@
     }
    ],
    "props": [],
-   "camera": "zoom_in"
+   "camera": "zoom_in",
+   "lines": [
+    {
+     "text": "The general lowers his weapon. He looks at the cage, then at you, and finally he says one word."
+    },
+    {
+     "who": "general",
+     "text": "Impressive."
+    }
+   ]
   },
   {
    "narration": "Slowly, he agrees. Biscuit will not be a weapon. He will be a power source, shared with every country on Earth.",

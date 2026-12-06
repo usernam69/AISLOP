@@ -431,7 +431,10 @@ def _face(d, cx, cy, r, emo, mouth, ink=INK):
     elif emo == "angry":
         d.ellipse([cx - 22, my, cx + 22, my + 14 + o], fill=(70, 20, 30), outline=ink, width=5) if mouth else d.line([cx - 22, my + 8, cx + 22, my + 8], fill=ink, width=7)
     elif emo == "smug":
-        d.arc([cx - 6, my - 8, cx + 40, my + 22], 10, 150, fill=ink, width=7)
+        if mouth:   # lopsided talking smirk (smug characters talk too)
+            d.chord([cx - 8, my - 2, cx + 34, my + 16 + o], 0, 180, fill=(70, 20, 30), outline=ink, width=5)
+        else:
+            d.arc([cx - 6, my - 8, cx + 40, my + 22], 10, 150, fill=ink, width=7)
     else:
         if mouth:
             d.ellipse([cx - 18, my - 2, cx + 18, my + 10 + o * 1.4], fill=(70, 20, 30), outline=ink, width=5)

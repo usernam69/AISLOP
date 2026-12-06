@@ -7,7 +7,7 @@
   "thumbnail_scene": 3,
   "characters": {
     "hero": {"narrator": true, "skin": "#f2c9a0", "hair": "spiky", "hair_color": "#2b2b3a", "shirt": "#3b82f6", "pants": "#1f2937", "accessory": "glasses"},
-    "friend": {"skin": "#d9a07a", "hair": "bob", "hair_color": "#7a3b1d", "shirt": "#ec4899", "pants": "#334155"}
+    "friend": {"skin": "#d9a07a", "hair": "bob", "hair_color": "#7a3b1d", "shirt": "#ec4899", "pants": "#334155", "voice": "af_bella"}
   },
   "scenes": [
     {"narration": "You wake up at three in the morning, and something feels strange.", "set": "room", "time": "night", "fade_in": true,
@@ -21,7 +21,8 @@
     {"narration": "At first, it feels like a superpower. You learn the guitar, finish every book, and see the sunrise every single day.", "set": "sky", "time": "day",
      "chars": [{"id": "hero", "x": 0.5, "pose": "float", "emotion": "happy", "aura": "#ffd84a"}], "particles": "sparkles", "camera": "rise",
      "props": [{"kind": "star", "x": 0.2, "y": 0.3, "size": 0.7}, {"kind": "star", "x": 0.82, "y": 0.22, "size": 0.9, "anim": "spin"}]},
-    {"narration": "Your friend can't believe it.", "set": "classroom", "time": "day",
+    {"narration": "Your friend can't believe it. Wait, you never sleep?", "set": "classroom", "time": "day",
+     "lines": [{"text": "Your friend can't believe it."}, {"who": "friend", "text": "Wait, you never sleep?"}],
      "chars": [{"id": "hero", "x": 0.35, "pose": "flex", "emotion": "smug"}, {"id": "friend", "x": 0.68, "pose": "shock", "emotion": "shocked", "enter": "drop"}],
      "texts": [{"text": "DAY 7", "at": 0.2, "style": "slam"}], "camera": "zoom_out"},
     {"narration": "But by day thirty, the world starts to feel different.", "set": "city", "time": "night",
