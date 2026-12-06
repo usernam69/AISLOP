@@ -249,7 +249,7 @@ SETS = {"city": bg_city, "room": bg_room, "classroom": bg_classroom, "space": bg
         "forest": bg_forest, "lab": bg_lab, "ocean": bg_ocean, "sky": bg_sky, "void": bg_void, "arena": bg_arena}
 
 
-@lru_cache(maxsize=24)
+@lru_cache(maxsize=4)
 def make_background(set_name: str, time: str, seed: int = 1) -> Image.Image:
     pal = PALETTES.get(time, PALETTES["day"])
     img = vgradient(pal["top"], pal["bot"])
@@ -405,7 +405,7 @@ def _tint(img: Image.Image, mode: str, seed: int = 0) -> Image.Image:
     return im
 
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=240)
 def _character_sprite(spec_json: str, pose: str, emo: str, tq: int, mouth: int, fx: tuple) -> Image.Image:
     spec = json.loads(spec_json)
     t = tq / 15.0
@@ -529,7 +529,7 @@ def _star_pts(cx, cy, ro, ri, n=5, rot=-math.pi / 2):
              cy + math.sin(rot + i * math.pi / n) * (ro if i % 2 == 0 else ri)) for i in range(n * 2)]
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=96)
 def prop_sprite(kind: str, aq: int = 0, color: str = "") -> Image.Image:
     """aq = animation phase quantised (0..23) for the few animated props."""
     k = SS

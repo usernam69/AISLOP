@@ -316,6 +316,8 @@ def render_scene(job: dict) -> str:
     out = Path(job["out"])
     if out.exists() and out.stat().st_size > 1000:
         return f"{job['idx'] + 1} (cached)"
+    A._character_sprite.cache_clear()      # sprites are ~2 MB each; keep worker memory bounded
+    A.prop_sprite.cache_clear()
     ow, oh = job["size"]
     tmp = out.with_suffix(".part.mp4")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ow}x{oh}",
