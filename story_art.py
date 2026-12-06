@@ -25,6 +25,8 @@ INK = (18, 16, 30)
 def rgb(c):
     if isinstance(c, str):
         c = c.lstrip("#")
+        if len(c) == 3:          # short hex, e.g. "#fa0"
+            c = "".join(ch * 2 for ch in c)
         return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
     return tuple(int(v) for v in c)
 
@@ -263,6 +265,69 @@ def make_background(set_name: str, time: str, seed: int = 1) -> Image.Image:
     return img
 
 
+# Horizon (screen row where the ground plane starts) per set: rows above it are the "far" layer that
+# moves slower than the characters (parallax), rows below move with them so feet stay planted.
+HORIZON = {"void": GROUND_Y - 160, "arena": GROUND_Y - 120, "ocean": 560, "space": GROUND_Y + 40}
+FAR_PAD = 160          # sky rows added above/below the far layer so parallax never runs off the image
+
+
+@lru_cache(maxsize=4)
+def far_layer(set_name: str, time: str, seed: int = 1) -> Image.Image:
+    """The backdrop, softly blurred (shallow depth of field) and padded by FAR_PAD rows top and bottom."""
+    bg = make_background(set_name, time, seed).filter(ImageFilter.GaussianBlur(1.1))
+    a = np.asarray(bg)
+    top = np.repeat(a[:1].mean(axis=1, keepdims=True).astype(np.uint8), W, axis=1)
+    a = np.concatenate([np.repeat(top, FAR_PAD, axis=0), a, np.repeat(a[-1:], FAR_PAD, axis=0)], axis=0)
+    return Image.fromarray(a, "RGB")
+
+
+# --------------------------------------------------------------------------- #
+# Subtle 3D: soft "clay" volume for flat sprites
+# --------------------------------------------------------------------------- #
+_L = np.array([-0.5, -0.7, 0.55]); _L = _L / np.linalg.norm(_L)            # light from the upper left, front
+_HV = _L + np.array([0.0, 0.0, 1.0]); _HV = _HV / np.linalg.norm(_HV)     # Blinn half vector (viewer at +z)
+
+
+def shade_3d(img: Image.Image, radius: float = 13, strength: float = 0.45, gloss: float = 0.2,
+             shadow: tuple = (10, 8, 0.22)) -> Image.Image:
+    """Give a flat RGBA sprite a light, rounded look without changing its outline.
+
+    A height map is built from the blurred silhouette (two scales: big shapes + thin limbs), turned into
+    normals and lit from the upper left (diffuse + a small highlight); a soft drop shadow lifts it off the
+    backdrop. Blurs run at half resolution to keep it cheap.
+    """
+    w, h = img.size
+    alpha = img.getchannel("A")
+    small = alpha.resize((max(1, w // 2), max(1, h // 2)), Image.BILINEAR)
+    r = radius / 2
+    hmap = (np.asarray(small.filter(ImageFilter.GaussianBlur(r)), np.float32) * 0.6
+            + np.asarray(small.filter(ImageFilter.GaussianBlur(r * 2.5)), np.float32) * 0.4) / 255.0
+    gy, gx = np.gradient(hmap)
+    k = radius * 1.6                     # slope scale: silhouette edges tilt ~45 degrees
+    nx, ny = -gx * k, -gy * k
+    inv = 1.0 / np.sqrt(nx * nx + ny * ny + 1.0)
+    nx, ny, nz = nx * inv, ny * inv, inv
+    diffuse = nx * _L[0] + ny * _L[1] + nz * _L[2]
+    shade = 1.0 + strength * (diffuse - _L[2])            # 1.0 on flat areas
+    spec = np.clip(nx * _HV[0] + ny * _HV[1] + nz * _HV[2], 0, 1) ** 28 * gloss
+    up = lambda m, lo, hi: np.asarray(Image.fromarray(np.clip((m - lo) / (hi - lo) * 255, 0, 255).astype(np.uint8))
+                                      .resize((w, h), Image.BILINEAR), np.float32) / 255 * (hi - lo) + lo
+    shade, spec = up(shade, 0.4, 1.6), up(spec, 0.0, 1.0)
+    a = np.asarray(img).astype(np.float32)
+    a[..., :3] = np.clip(a[..., :3] * shade[..., None] + spec[..., None] * 255, 0, 255)
+    lit = Image.fromarray(a.astype(np.uint8), "RGBA")
+    if not shadow:
+        return lit
+    dx, dy, op = shadow
+    sh = small.filter(ImageFilter.GaussianBlur(max(1.0, r * 0.7))).resize((w, h), Image.BILINEAR)
+    sh_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sh_layer.putalpha(sh.point(lambda v: int(v * op)))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.alpha_composite(sh_layer, (int(dx), int(dy)))
+    out.alpha_composite(lit)
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Characters (front view, chibi proportions)
 # --------------------------------------------------------------------------- #
@@ -463,7 +528,12 @@ def _character_sprite(spec_json: str, pose: str, emo: str, tq: int, mouth: int, 
     # head
     style = spec.get("hair", "spiky")
     if style == "long":
-        g.ellipse([head[0] - hr - 18, head[1] - hr - 16, head[0] + hr + 18, head[1] + hr + 120], fill=hair_c, outline=INK, width=5)
+        # back of the hair + two side strands to the shoulders; the gap between them keeps the chin and neck
+        # clear (one big ellipse behind the head read as a beard)
+        g.ellipse([head[0] - hr - 18, head[1] - hr - 16, head[0] + hr + 18, head[1] + hr * 0.45], fill=hair_c, outline=INK, width=5)
+        for side in (-1, 1):
+            xa, xb = head[0] + side * (hr + 22), head[0] + side * hr * 0.42
+            g.ellipse([min(xa, xb), head[1] - hr * 0.55, max(xa, xb), head[1] + hr + 95], fill=hair_c, outline=INK, width=5)
     g.ellipse([head[0] - hr, head[1] - hr, head[0] + hr, head[1] + hr], fill=skin, outline=INK, width=6)
     if style == "spiky":
         _spiky_s(d, head, hr, hair_c)
@@ -491,7 +561,7 @@ def _character_sprite(spec_json: str, pose: str, emo: str, tq: int, mouth: int, 
         elif f == "ghost":
             a = img.getchannel("A").point(lambda v: int(v * 0.5))
             img.putalpha(a)
-    return img
+    return shade_3d(img)
 
 
 def _spiky_s(d, head, hr, color):
@@ -608,7 +678,7 @@ def prop_sprite(kind: str, aq: int = 0, color: str = "") -> Image.Image:
     else:       # "coin" / unknown -> gold coin
         d.ellipse([30 * k, 30 * k, 270 * k, 270 * k], fill=(255, 205, 40), outline=ink, width=w)
         d.ellipse([70 * k, 70 * k, 230 * k, 230 * k], outline=(210, 150, 20), width=8 * k)
-    return img.resize((PS, PS), Image.LANCZOS)
+    return shade_3d(img.resize((PS, PS), Image.LANCZOS), radius=9, shadow=(7, 6, 0.2))
 
 
 PROP_ANIM_FRAMES = {"clock", "flame", "blackhole"}
@@ -703,11 +773,29 @@ def title_card(text: str, t: float, style: str = "slam", color=(255, 226, 60), s
         shake = 0
     else:
         k, shake = 1.0, 0
-    f, _ = _fit_font(text, int(size * k), 1800)
-    layer = Image.new("RGBA", (W, 420), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(layer)
-    ox = random.Random(int(t * 60)).uniform(-shake, shake)
-    ld.text((W / 2 + ox, 210), text, font=f, anchor="mm", fill=color, stroke_width=14, stroke_fill=INK)
+    layer = _text_block(text, int(size * k), tuple(color))
+    ox = int(round(random.Random(int(t * 60)).uniform(-shake, shake)))
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    out.alpha_composite(layer, (0, y - 210))
+    out.paste(layer, (ox, y - 210))       # plain copy onto a transparent canvas (negative x is fine)
     return out
+
+
+EXTRUDE = (6, 1.6, 2.6)      # 3D text depth: steps, dx and dy per step (px at 1080p)
+
+
+def extrude_text(d: ImageDraw.ImageDraw, xy, text: str, f, color, stroke: int, scale: float = 1.0) -> None:
+    """Draw `text` with a short darker extrusion behind it (down-right, away from the upper-left light)."""
+    steps, dx, dy = EXTRUDE
+    side = mix(color, INK, 0.62)
+    for i in range(steps, 0, -1):
+        d.text((xy[0] + i * dx * scale, xy[1] + i * dy * scale), text, font=f, anchor="mm", fill=side,
+               stroke_width=stroke, stroke_fill=INK)
+    d.text(xy, text, font=f, anchor="mm", fill=color, stroke_width=stroke, stroke_fill=INK)
+
+
+@lru_cache(maxsize=12)
+def _text_block(text: str, size: int, color: tuple) -> Image.Image:
+    f, _ = _fit_font(text, size, 1780)
+    layer = Image.new("RGBA", (W, 420), (0, 0, 0, 0))
+    extrude_text(ImageDraw.Draw(layer), (W / 2, 210), text, f, color, 14)
+    return layer

@@ -13,3 +13,5 @@ pillow
 # used by story_video.py --tts piper (free offline neural voice)
 piper-tts
 huggingface_hub
+# used by story_video.py --tts kokoro (free offline neural voice, American/British voices)
+kokoro-onnx

@@ -32,7 +32,8 @@ from story_art import GROUND_Y, H, W
 
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "temp" / "story"
-VERSION = "1"           # bump to invalidate cached scene clips
+VERSION = "2"           # bump to invalidate cached scene clips (2 = soft 3D shading + parallax)
+PARALLAX = 0.6          # far backdrop moves this fraction of the camera motion
 SR = 44100
 
 
@@ -54,6 +55,8 @@ def load_story(path: Path) -> dict:
     for k in ("title", "scenes"):
         if k not in st:
             sys.exit(f"story.json is missing '{k}'")
+    if not st["scenes"]:
+        sys.exit("story.json has no scenes")
     st.setdefault("characters", {"hero": DEFAULT_HERO})
     st.setdefault("mood", "cinematic")
     st.setdefault("description", "")
@@ -102,8 +105,47 @@ def piper_synth(text: str, out: Path) -> None:
         _PIPER.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=0.97, noise_scale=0.6, noise_w_scale=0.7))
 
 
+_KOKORO = None
+KOKORO_DIR = ROOT / "assets" / "voices" / "kokoro"
+KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+KOKORO_FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
+
+
+def kokoro_synth(text: str, voice: str, out: Path) -> None:
+    """Free local neural TTS (Kokoro-82M via onnxruntime); downloads the ~350 MB model on first use."""
+    global _KOKORO
+    if _KOKORO is None:
+        import requests
+        from kokoro_onnx import Kokoro
+        KOKORO_DIR.mkdir(parents=True, exist_ok=True)
+        for name in KOKORO_FILES:
+            dest = KOKORO_DIR / name
+            if not dest.exists():
+                log(f"    downloading {name} ...")
+                part = dest.with_suffix(".part")
+                with requests.get(KOKORO_URL + name, stream=True, timeout=60) as r:
+                    r.raise_for_status()
+                    with open(part, "wb") as fh:
+                        for chunk in r.iter_content(1 << 20):
+                            fh.write(chunk)
+                part.replace(dest)
+        _KOKORO = Kokoro(str(KOKORO_DIR / KOKORO_FILES[0]), str(KOKORO_DIR / KOKORO_FILES[1]))
+    from scipy.io import wavfile
+    samples, sr = _KOKORO.create(text, voice=voice, speed=1.0, lang="en-us")
+    wavfile.write(str(out), sr, np.asarray(samples, np.float32))
+
+
 def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
     """Return a cached 44.1 kHz mono wav of `text`."""
+    if engine == "eleven":
+        # pre-generated ElevenLabs narration, split per scene by eleven_split.py; used in place (not copied
+        # into the cache) so re-generating it with another voice is picked up on the next render
+        src = WORK / "eleven" / f"{hashlib.sha1(text.encode()).hexdigest()[:16]}.wav"
+        if not src.exists():
+            raise SystemExit(f"no ElevenLabs audio for {text[:50]!r}; generate it and run eleven_split.py first")
+        return src
+    if engine == "piper":
+        voice = PIPER_VOICE
     key = hashlib.sha1(f"{engine}|{voice}|{rate}|{text}".encode()).hexdigest()[:16]
     cache = WORK / "tts"
     cache.mkdir(parents=True, exist_ok=True)
@@ -111,14 +153,9 @@ def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
     if wav.exists() and wav.stat().st_size > 2000:
         return wav
     raw = cache / f"{key}.raw"
-    if engine == "eleven":
-        # pre-generated ElevenLabs narration, split per scene by eleven_split.py
-        src = WORK / "eleven" / f"{hashlib.sha1(text.encode()).hexdigest()[:16]}.wav"
-        if not src.exists():
-            raise SystemExit(f"no ElevenLabs audio for {text[:50]!r}; generate it and run eleven_split.py first")
-        shutil.copyfile(src, wav)
-        return wav
-    if engine == "piper":
+    if engine == "kokoro":
+        kokoro_synth(text, voice, raw)
+    elif engine == "piper":
         piper_synth(text, raw)
     elif engine == "espeak":
         subprocess.run(["espeak-ng", "-v", "en-us", "-s", "165", "-w", str(raw), text], check=True)
@@ -180,7 +217,10 @@ def camera_box(kind: str, u: float, t: float, shake: float, seed: int):
         zoom, cy = 1.12, H / 2 + 60 * (1 - 2 * u)
     elif kind == "static":
         zoom = 1.0
-    if shake:
+    elif kind == "shake":
+        zoom, shake = 1.04, max(shake, 12.0)
+    if shake:      # the crop needs room to move, or the clamp below cancels the shake (e.g. at zoom 1.0)
+        zoom = max(zoom, 1 + 2.5 * shake / H)
         r = random.Random(seed)
         cx += r.uniform(-shake, shake)
         cy += r.uniform(-shake, shake)
@@ -194,7 +234,13 @@ def hexcolor(c, default=(255, 255, 255)):
     return A.rgb(c) if c else default
 
 
-def draw_character(world: Image.Image, spec: dict, ch: dict, t: float, u: float, mouth: int, speaking: bool):
+def _cover(mask: Image.Image | None, src: Image.Image, pos) -> None:
+    """Mark where a sprite sits, so the slower far backdrop never shows through it (parallax)."""
+    if mask is not None:
+        mask.paste(255, (int(pos[0]), int(pos[1])), src.getchannel("A"))
+
+
+def draw_character(world: Image.Image, mask, spec: dict, ch: dict, t: float, u: float, mouth: int, speaking: bool):
     x = ch.get("x", 0.5)
     if "to_x" in ch:
         x = x + (ch["to_x"] - x) * smooth(u)
@@ -227,20 +273,25 @@ def draw_character(world: Image.Image, spec: dict, ch: dict, t: float, u: float,
     if not ch.get("rot"):
         sh = shadow.resize((int(shadow.width * sc), int(shadow.height * sc)))
         world.paste(sh, (int(fx_px - sh.width / 2), int(GROUND_Y + 25 - sh.height / 2 + 10)), sh)
+        _cover(mask, sh, (int(fx_px - sh.width / 2), int(GROUND_Y + 25 - sh.height / 2 + 10)))
     if ch.get("aura"):
         col = hexcolor(ch["aura"], (255, 220, 80))
         au = A.aura(col)
         pulse = 1.0 + 0.08 * math.sin(t * 6)
         au = au.resize((int(au.width * pulse * sc), int(au.height * pulse * sc)))
         world.paste(au, (int(fx_px - au.width / 2), int(fy_px - 250 * sc - au.height / 2)), au)
+        _cover(mask, au, (int(fx_px - au.width / 2), int(fy_px - 250 * sc - au.height / 2)))
     world.paste(sprite, pos, sprite)
+    _cover(mask, sprite, pos)
     if ch.get("label"):
         d = ImageDraw.Draw(world)
         f = A.font(46)
         d.text((fx_px, fy_px - 560 * sc), ch["label"], font=f, anchor="mm", fill=(255, 255, 255), stroke_width=6, stroke_fill=A.INK)
+        if mask is not None:
+            ImageDraw.Draw(mask).text((fx_px, fy_px - 560 * sc), ch["label"], font=f, anchor="mm", fill=255, stroke_width=6, stroke_fill=255)
 
 
-def draw_prop(world: Image.Image, p: dict, t: float):
+def draw_prop(world: Image.Image, mask, p: dict, t: float):
     kind = p.get("kind", "star")
     if t < p.get("at", 0.0):
         return
@@ -262,29 +313,49 @@ def draw_prop(world: Image.Image, p: dict, t: float):
     if p.get("flip"):
         sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
     world.paste(sp, (int(px - sp.width / 2), int(py - sp.height / 2)), sp)
+    _cover(mask, sp, (int(px - sp.width / 2), int(py - sp.height / 2)))
+
+
+def parallax(world: Image.Image, mask: Image.Image, bg_key: tuple, box) -> Image.Image:
+    """Crop the near layer (ground + characters) with the camera box and the far backdrop with a box that
+    moves only PARALLAX as much, pinned so both meet at the horizon; the far layer is slightly blurred."""
+    l, tp, r, b = box
+    z = W / (r - l)
+    near = world.resize((W, H), Image.BILINEAR, box=box)
+    zb = 1 + (z - 1) * PARALLAX
+    wb, hb = W / zb, H / zb
+    horizon = A.HORIZON.get(bg_key[0], GROUND_Y)
+    ys = (horizon - tp) * z                                  # screen row of the horizon
+    cxb = W / 2 + ((l + r) / 2 - W / 2) * PARALLAX
+    lb = min(max(cxb - wb / 2, 0), W - wb)
+    tb = min(max(horizon - ys / zb, -A.FAR_PAD), H + A.FAR_PAD - hb)
+    far = A.far_layer(*bg_key).resize((W, H), Image.BILINEAR, box=(lb, tb + A.FAR_PAD, lb + wb, tb + A.FAR_PAD + hb))
+    m = mask.resize((W, H), Image.BILINEAR, box=box)
+    ground = Image.new("L", (W, H), 0)
+    if ys < H:
+        ImageDraw.Draw(ground).rectangle([0, max(0, int(ys)), W, H], fill=255)
+    return Image.composite(near, far, ImageChops.lighter(m, ground))
 
 
 def compose_frame(job: dict, f: int) -> Image.Image:
     sc, st_chars, fps = job["scene"], job["characters"], job["fps"]
     n = job["frames"]
     t, u = f / fps, f / max(1, n - 1)
-    world = A.make_background(sc["set"], sc.get("time", "day"), sc.get("bg_seed", 1)).copy()
+    bg_key = (sc["set"], sc.get("time", "day"), sc.get("bg_seed", 1))
+    world = A.make_background(*bg_key).copy()
+    mask = Image.new("L", (W, H), 0)          # where characters/props sit (they move with the near layer)
 
     for p in sc.get("props", []):
         if not p.get("front"):
-            draw_prop(world, p, t)
+            draw_prop(world, mask, p, t)
     narrator = next((cid for cid, c in st_chars.items() if c.get("narrator")), None)
     speaker = sc.get("speaker", narrator)
     mouth = job["mouth"][min(f, len(job["mouth"]) - 1)] if job["mouth"] else 0
     for ch in sc["chars"]:
-        draw_character(world, st_chars[ch["id"]], ch, t, u, mouth, ch["id"] == speaker)
+        draw_character(world, mask, st_chars[ch["id"]], ch, t, u, mouth, ch["id"] == speaker)
     for p in sc.get("props", []):
         if p.get("front"):
-            draw_prop(world, p, t)
-
-    if sc.get("particles"):
-        ov = A.particles(sc["particles"], t, job["idx"] + 1)
-        world.paste(ov, (0, 0), ov)
+            draw_prop(world, mask, p, t)
 
     shake = 0.0
     for fxn in sc.get("fx", []):
@@ -293,7 +364,10 @@ def compose_frame(job: dict, f: int) -> Image.Image:
         elif fxn == "quake":
             shake = 6.0 + 20 * math.exp(-t * 1.5)
     box = camera_box(sc.get("camera"), u, t, shake, f)
-    frame = world.resize((W, H), Image.BILINEAR, box=box)
+    frame = parallax(world, mask, bg_key, box)
+    if sc.get("particles"):
+        ov = A.particles(sc["particles"], t, job["idx"] + 1)
+        frame.paste(ov, (0, 0), ov)
 
     if "tint" in sc:
         frame = Image.blend(frame, Image.new("RGB", (W, H), hexcolor(sc["tint"])), sc.get("tint_alpha", 0.2))
@@ -325,6 +399,7 @@ def render_scene(job: dict) -> str:
         return f"{job['idx'] + 1} (cached)"
     A._character_sprite.cache_clear()      # sprites are ~2 MB each; keep worker memory bounded
     A.prop_sprite.cache_clear()
+    A._text_block.cache_clear()
     ow, oh = job["size"]
     tmp = out.with_suffix(".part.mp4")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ow}x{oh}",
@@ -445,7 +520,7 @@ def make_thumbnail(story: dict, jobs: list[dict], out: Path) -> None:
         if not row:
             continue
         fnt, _ = A._fit_font(row, 150, 1180)
-        d.text((640, y + 60), row, font=fnt, anchor="mm", fill=(255, 226, 60) if i == 0 else (255, 255, 255), stroke_width=12, stroke_fill=A.INK)
+        A.extrude_text(d, (640, y + 60), row, fnt, (255, 226, 60) if i == 0 else (255, 255, 255), 12, scale=0.9)
         y += 150
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.save(out)
@@ -454,7 +529,7 @@ def make_thumbnail(story: dict, jobs: list[dict], out: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--story", default="story.json")
-    ap.add_argument("--tts", choices=["edge", "piper", "espeak", "eleven"], default="edge")
+    ap.add_argument("--tts", choices=["edge", "kokoro", "piper", "espeak", "eleven"], default="edge")
     ap.add_argument("--scale", type=float, default=1.0, help="output scale (0.5 = 960x540 preview)")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--limit", type=int, default=0, help="only the first N scenes (preview)")
@@ -469,6 +544,8 @@ def main() -> int:
     voice = os.environ.get("VOICE_NAME", "").strip() or "en-US-ChristopherNeural"
     story = load_story(ROOT / args.story)
     voice = story.get("voice", voice)
+    if args.tts == "kokoro":     # e.g. am_michael, am_fenrir, am_puck (American male), af_heart (American female)
+        voice = story.get("kokoro_voice") or os.environ.get("KOKORO_VOICE", "").strip() or "am_michael"
     rate = story.get("rate", "+0%")
     scenes = story["scenes"][: args.limit] if args.limit else story["scenes"]
     fps = args.fps
@@ -477,7 +554,8 @@ def main() -> int:
     (WORK / "clips").mkdir(exist_ok=True)
 
     # 1. voice + timing
-    log(f"[1/5] Voiceover ({args.tts}, {voice}): {len(scenes)} scenes")
+    label = {"edge": voice, "kokoro": voice, "piper": PIPER_VOICE.rsplit("/", 1)[-1], "espeak": "en-us", "eleven": "pre-generated"}[args.tts]
+    log(f"[1/5] Voiceover ({args.tts}, {label}): {len(scenes)} scenes")
     jobs, wavs, starts, t0 = [], [], [], 0.0
     for i, sc in enumerate(scenes):
         text = sc["narration"].strip()
@@ -556,7 +634,8 @@ def main() -> int:
     out = ROOT / args.output
     out.parent.mkdir(parents=True, exist_ok=True)
     concat = WORK / "clips.txt"
-    concat.write_text("".join(f"file '{Path(j['out']).as_posix()}'\n" for j in jobs), encoding="utf-8")
+    # paths relative to clips.txt: clip names are hex, so no quoting problems with apostrophes in ROOT
+    concat.write_text("".join(f"file 'clips/{Path(j['out']).name}'\n" for j in jobs), encoding="utf-8")
     vf = [f"subtitles={ass.relative_to(ROOT).as_posix()}"] if not args.no_captions else []
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat), "-i", str(mix_wav)]
     if vf:
@@ -567,6 +646,12 @@ def main() -> int:
     if res.returncode:
         log(f"ERROR: final encode failed:\n{res.stderr[-800:]}")
         return 1
+
+    if not args.limit:      # drop scene clips left over from earlier renders (~1 GB per full render)
+        keep = {Path(j["out"]).name for j in jobs}
+        for old in (WORK / "clips").glob("*.mp4"):
+            if old.name not in keep:
+                old.unlink(missing_ok=True)
 
     thumb = out.with_name("story_thumbnail.png")
     make_thumbnail(story, jobs, thumb)

@@ -74,7 +74,7 @@ def main() -> None:
     args = ap.parse_args()
 
     story = json.loads(Path(args.story).read_text(encoding="utf-8"))
-    scenes = [s.get("narration", "") for s in story["scenes"]]
+    scenes = [s.get("narration", "").strip() for s in story["scenes"]]   # story_video.py strips too
     OUT.mkdir(parents=True, exist_ok=True)
     done = 0
     for mp3, rng in args.part:
@@ -84,6 +84,7 @@ def main() -> None:
                                      capture_output=True, text=True, check=True).stdout)
         texts = scenes[first:last + 1]
         print(f"{mp3.name}: scenes {first}-{last} ({total:.1f}s)")
+        texts = [t for t in texts if t]          # silent scenes have no audio (story_video.py skips them too)
         spans = align_part(mp3, texts)
         for j, (t, (start, end)) in enumerate(zip(texts, spans)):
             # cut in the middle of the pause between neighbouring scenes
