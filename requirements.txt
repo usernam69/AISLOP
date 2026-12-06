@@ -10,3 +10,6 @@ numpy
 scipy
 # used by ball_sim.py to draw frames
 pillow
+# used by story_video.py --tts piper (free offline neural voice)
+piper-tts
+huggingface_hub

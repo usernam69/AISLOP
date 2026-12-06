@@ -111,6 +111,13 @@ def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
     if wav.exists() and wav.stat().st_size > 2000:
         return wav
     raw = cache / f"{key}.raw"
+    if engine == "eleven":
+        # pre-generated ElevenLabs narration, split per scene by eleven_split.py
+        src = WORK / "eleven" / f"{hashlib.sha1(text.encode()).hexdigest()[:16]}.wav"
+        if not src.exists():
+            raise SystemExit(f"no ElevenLabs audio for {text[:50]!r}; generate it and run eleven_split.py first")
+        shutil.copyfile(src, wav)
+        return wav
     if engine == "piper":
         piper_synth(text, raw)
     elif engine == "espeak":
@@ -447,7 +454,7 @@ def make_thumbnail(story: dict, jobs: list[dict], out: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--story", default="story.json")
-    ap.add_argument("--tts", choices=["edge", "piper", "espeak"], default="edge")
+    ap.add_argument("--tts", choices=["edge", "piper", "espeak", "eleven"], default="edge")
     ap.add_argument("--scale", type=float, default=1.0, help="output scale (0.5 = 960x540 preview)")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--limit", type=int, default=0, help="only the first N scenes (preview)")

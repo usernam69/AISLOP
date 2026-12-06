@@ -63,6 +63,7 @@ It is a stylised 2D look, not hand-drawn anime. Needs internet only for edge-tts
 3. **Render:** `python story_video.py` (~12-15 min of video takes ~15-25 min on 4 cores; scene clips are cached in `temp/story/clips`, so edits only re-render changed scenes). Output: `output/final_story.mp4` and `output/story_thumbnail.png`.
 4. **Verify** (1920x1080, h264 + aac, 30 fps, duration 10-15 min, frames show readable captions/text), then **ask the user whether to upload**: `python story_video.py --upload` (private). The thumbnail must be set manually in YouTube Studio.
 5. Offline smoke test without edge-tts: add `--tts espeak` (robotic voice, for checking visuals/sync only).
+6. Other voices: `--tts piper` is a free offline neural voice (downloads once into `assets/voices/`). `--tts eleven` uses ElevenLabs narration you generated beforehand: ElevenLabs allows ~5,000 characters per request, so generate the narration in 2-3 parts (consecutive scenes joined with spaces, at scene boundaries; `eleven_flash_v2_5` costs 0.5 credit/char, `eleven_v4` 1 credit/char), save the parts as mp3, then run `python eleven_split.py --story story.json --part part0.mp3 0-29 --part part1.mp3 30-58 ...` (scene ranges are inclusive) to align them with whisper and cut one wav per scene into `temp/story/eleven/`, then `python story_video.py --tts eleven`. Never regenerate paid audio just to retry a failed step.
 
 ## `script.json` schema
 
@@ -100,6 +101,7 @@ See `script.example.json` for a complete Short.
 - `pipeline.py` orchestrator (`--format short|long`, `--upload`, `--script path`)
 - `ball_sim.py` procedural ball-simulator Short (`--seed`, `--cap`, `--spawn-cd`, `--duration`, `--upload`)
 - `story_video.py` + `story_art.py` procedural animated What If videos (`--limit`, `--scale`, `--tts`, `--no-captions`, `--upload`); input `story.json`, example `story.example.json`
+- `eleven_split.py` cuts ElevenLabs narration parts into per-scene wavs for `story_video.py --tts eleven`
 - `music_gen.py` standalone music generator (`--mood`, `--duration`, `--output`); also usable on its own
 - `script.json` written by Claude per video; `temp/` working files; `output/` finished videos
 - `assets/` auto-downloaded SoundFont; `.env`, `client_secrets.json`, `token.json` are secrets and are git-ignored
