@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Procedural animated "What If" story video generator (16:9, long-form).
+
+story.json (written by Claude, see CLAUDE.md) -> per-scene voiceover (edge-tts) -> procedurally drawn
+animated scenes (cartoon characters with lip-sync, backdrops, props, camera moves, kinetic text, sound
+effects) -> captions (faster-whisper) + ducked music -> output/final_story.mp4 and a thumbnail.
+
+    python story_video.py                       # full render of story.json
+    python story_video.py --limit 6 --scale 0.5 # quick preview of the first 6 scenes at 960x540
+    python story_video.py --tts espeak          # offline test voice (no edge-tts / internet)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import multiprocessing as mp
+import os
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw
+
+import story_art as A
+from story_art import GROUND_Y, H, W
+
+ROOT = Path(__file__).resolve().parent
+WORK = ROOT / "temp" / "story"
+VERSION = "1"           # bump to invalidate cached scene clips
+SR = 44100
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+# --------------------------------------------------------------------------- #
+# Story loading
+# --------------------------------------------------------------------------- #
+DEFAULT_HERO = {"narrator": True, "skin": "#f2c9a0", "hair": "spiky", "hair_color": "#2b2b3a",
+                "shirt": "#3b82f6", "pants": "#1f2937", "accessory": "glasses"}
+
+
+def load_story(path: Path) -> dict:
+    if not path.exists():
+        sys.exit(f"{path} not found. Ask Claude to write it (see CLAUDE.md) or copy story.example.json.")
+    st = json.loads(path.read_text(encoding="utf-8"))
+    for k in ("title", "scenes"):
+        if k not in st:
+            sys.exit(f"story.json is missing '{k}'")
+    st.setdefault("characters", {"hero": DEFAULT_HERO})
+    st.setdefault("mood", "cinematic")
+    st.setdefault("description", "")
+    st.setdefault("tags", [])
+    # continuity: scenes inherit set/time/chars from the previous scene unless they override them
+    prev: dict = {"set": "city", "time": "day", "chars": []}
+    for i, sc in enumerate(st["scenes"]):
+        for k in ("set", "time", "chars"):
+            if k not in sc:
+                sc[k] = prev[k]
+        for ch in sc["chars"]:
+            if ch["id"] not in st["characters"]:
+                sys.exit(f"scene {i + 1}: unknown character {ch['id']!r}")
+        sc.setdefault("narration", "")
+        prev = sc
+    return st
+
+
+# --------------------------------------------------------------------------- #
+# Voice
+# --------------------------------------------------------------------------- #
+def decode(path: Path, sr: int) -> np.ndarray:
+    res = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"],
+                         capture_output=True)
+    if res.returncode:
+        raise RuntimeError(f"cannot decode {path}: {res.stderr.decode(errors='replace')[-200:]}")
+    return np.frombuffer(res.stdout, np.float32).copy()
+
+
+def tts_scene(text: str, voice: str, rate: str, engine: str) -> Path:
+    """Return a cached 44.1 kHz mono wav of `text`."""
+    key = hashlib.sha1(f"{engine}|{voice}|{rate}|{text}".encode()).hexdigest()[:16]
+    cache = WORK / "tts"
+    cache.mkdir(parents=True, exist_ok=True)
+    wav = cache / f"{key}.wav"
+    if wav.exists() and wav.stat().st_size > 2000:
+        return wav
+    raw = cache / f"{key}.raw"
+    if engine == "espeak":
+        subprocess.run(["espeak-ng", "-v", "en-us", "-s", "165", "-w", str(raw), text], check=True)
+    else:
+        import asyncio
+
+        import edge_tts
+
+        last = None
+        for attempt in range(4):
+            try:
+                asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(str(raw)))
+                if raw.exists() and raw.stat().st_size > 1000:
+                    break
+            except Exception as exc:  # noqa: BLE001 - retry network hiccups
+                last = exc
+                import time
+                time.sleep(1.5 * (attempt + 1))
+        else:
+            raise RuntimeError(f"edge-tts failed for {text[:40]!r}: {last}")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-ar", str(SR), "-ac", "1", str(wav)], check=True)
+    raw.unlink(missing_ok=True)
+    return wav
+
+
+def mouth_levels(audio16k: np.ndarray, frames: int, fps: int) -> list[int]:
+    if len(audio16k) == 0:
+        return [0] * frames
+    spf = 16000 / fps
+    rms = []
+    for f in range(frames):
+        seg = audio16k[int(f * spf):int((f + 1) * spf)]
+        rms.append(float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0)
+    ref = (np.percentile(rms, 92) + 1e-6)
+    return [0 if r / ref < 0.16 else 1 if r / ref < 0.55 else 2 for r in rms]
+
+
+# --------------------------------------------------------------------------- #
+# Scene rendering
+# --------------------------------------------------------------------------- #
+def smooth(u: float) -> float:
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def camera_box(kind: str, u: float, t: float, shake: float, seed: int):
+    zoom, cx, cy = 1.0, W / 2, H / 2
+    if kind in (None, "", "zoom_in"):
+        zoom = 1.0 + 0.10 * u
+    elif kind == "zoom_out":
+        zoom = 1.12 - 0.12 * u
+    elif kind == "pan_left":
+        zoom, cx = 1.10, W / 2 + 80 * (1 - 2 * u)
+    elif kind == "pan_right":
+        zoom, cx = 1.10, W / 2 - 80 * (1 - 2 * u)
+    elif kind == "punch_in":
+        zoom = 1.0 + 0.2 * smooth(t / 0.25) + 0.05 * u
+    elif kind == "rise":
+        zoom, cy = 1.12, H / 2 + 60 * (1 - 2 * u)
+    elif kind == "static":
+        zoom = 1.0
+    if shake:
+        r = random.Random(seed)
+        cx += r.uniform(-shake, shake)
+        cy += r.uniform(-shake, shake)
+    w, h = W / zoom, H / zoom
+    l = min(max(cx - w / 2, 0), W - w)
+    tp = min(max(cy - h / 2, 0), H - h)
+    return (l, tp, l + w, tp + h)
+
+
+def hexcolor(c, default=(255, 255, 255)):
+    return A.rgb(c) if c else default
+
+
+def draw_character(world: Image.Image, spec: dict, ch: dict, t: float, u: float, mouth: int, speaking: bool):
+    x = ch.get("x", 0.5)
+    if "to_x" in ch:
+        x = x + (ch["to_x"] - x) * smooth(u)
+    pose = ch.get("pose") or ("walk" if "to_x" in ch else "idle")
+    emo = ch.get("emotion", "neutral")
+    fx = tuple(ch.get("fx", ()))
+    sc = ch.get("scale", 1.2)
+    et = t
+    # entrances
+    if ch.get("enter") == "pop":
+        sc *= min(1.0, 0.1 + 1.1 * smooth(et / 0.3)) if et < 0.3 else 1.0
+    drop = 0.0
+    if ch.get("enter") == "drop" and et < 0.35:
+        drop = -(1 - smooth(et / 0.35)) * 900
+    if "big" in fx:
+        sc *= 1.6
+    sprite = A.character_sprite(spec, pose, emo, t, mouth if speaking else 0, fx)
+    if sc != 1.0 and sc > 0.02:
+        sprite = sprite.resize((max(1, int(sprite.width * sc)), max(1, int(sprite.height * sc))), Image.BILINEAR)
+    if ch.get("rot"):
+        sprite = sprite.rotate(ch["rot"], expand=True, resample=Image.BILINEAR)
+    if ch.get("flip"):
+        sprite = sprite.transpose(Image.FLIP_LEFT_RIGHT)
+    fx_px, fy_px = x * W, ch.get("y", GROUND_Y + 25) + drop
+    ox, oy = A.FEET[0] * sc, A.FEET[1] * sc
+    if ch.get("rot"):
+        ox, oy = sprite.width / 2, sprite.height * 0.62
+    pos = (int(fx_px - ox), int(fy_px - oy))
+    shadow = A.shadow_sprite()
+    if not ch.get("rot"):
+        sh = shadow.resize((int(shadow.width * sc), int(shadow.height * sc)))
+        world.paste(sh, (int(fx_px - sh.width / 2), int(GROUND_Y + 25 - sh.height / 2 + 10)), sh)
+    if ch.get("aura"):
+        col = hexcolor(ch["aura"], (255, 220, 80))
+        au = A.aura(col)
+        pulse = 1.0 + 0.08 * math.sin(t * 6)
+        au = au.resize((int(au.width * pulse * sc), int(au.height * pulse * sc)))
+        world.paste(au, (int(fx_px - au.width / 2), int(fy_px - 250 * sc - au.height / 2)), au)
+    world.paste(sprite, pos, sprite)
+    if ch.get("label"):
+        d = ImageDraw.Draw(world)
+        f = A.font(46)
+        d.text((fx_px, fy_px - 560 * sc), ch["label"], font=f, anchor="mm", fill=(255, 255, 255), stroke_width=6, stroke_fill=A.INK)
+
+
+def draw_prop(world: Image.Image, p: dict, t: float):
+    kind = p.get("kind", "star")
+    if t < p.get("at", 0.0):
+        return
+    size = p.get("size", 1.0)
+    aq = int(t * 12) % 24 if kind in A.PROP_ANIM_FRAMES else 0
+    sp = A.prop_sprite(kind, aq, p.get("color", ""))
+    anim = p.get("anim", "float")
+    if anim == "pulse":
+        size *= 1 + 0.1 * math.sin(t * 6)
+    appear = min(1.0, (t - p.get("at", 0.0)) / 0.2)
+    size *= 0.3 + 0.7 * smooth(appear)
+    px, py = p.get("x", 0.5) * W, p.get("y", 0.4) * H
+    if anim == "float":
+        py += math.sin(t * 2.2 + px) * 14
+    w = max(2, int(sp.width * size * 1.6))
+    sp = sp.resize((w, w), Image.BILINEAR)
+    if anim == "spin":
+        sp = sp.rotate((t * 120) % 360, resample=Image.BILINEAR)
+    if p.get("flip"):
+        sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
+    world.paste(sp, (int(px - sp.width / 2), int(py - sp.height / 2)), sp)
+
+
+def compose_frame(job: dict, f: int) -> Image.Image:
+    sc, st_chars, fps = job["scene"], job["characters"], job["fps"]
+    n = job["frames"]
+    t, u = f / fps, f / max(1, n - 1)
+    world = A.make_background(sc["set"], sc.get("time", "day"), sc.get("bg_seed", 1)).copy()
+
+    for p in sc.get("props", []):
+        if not p.get("front"):
+            draw_prop(world, p, t)
+    narrator = next((cid for cid, c in st_chars.items() if c.get("narrator")), None)
+    speaker = sc.get("speaker", narrator)
+    mouth = job["mouth"][min(f, len(job["mouth"]) - 1)] if job["mouth"] else 0
+    for ch in sc["chars"]:
+        draw_character(world, st_chars[ch["id"]], ch, t, u, mouth, ch["id"] == speaker)
+    for p in sc.get("props", []):
+        if p.get("front"):
+            draw_prop(world, p, t)
+
+    if sc.get("particles"):
+        ov = A.particles(sc["particles"], t, job["idx"] + 1)
+        world.paste(ov, (0, 0), ov)
+
+    shake = 0.0
+    for fxn in sc.get("fx", []):
+        if fxn == "shake":
+            shake = 14.0
+        elif fxn == "quake":
+            shake = 6.0 + 20 * math.exp(-t * 1.5)
+    box = camera_box(sc.get("camera"), u, t, shake, f)
+    frame = world.resize((W, H), Image.BILINEAR, box=box)
+
+    if "tint" in sc:
+        frame = Image.blend(frame, Image.new("RGB", (W, H), hexcolor(sc["tint"])), sc.get("tint_alpha", 0.2))
+    vg = A.vignette()
+    frame.paste(vg, (0, 0), vg)
+    if "speedlines" in sc.get("fx", []):
+        sl = A.speed_lines(f)
+        frame.paste(sl, (0, 0), sl)
+    texts = sc.get("texts") or ([sc["text"]] if sc.get("text") else [])
+    for tx in texts:
+        card = A.title_card(tx["text"], t - tx.get("at", 0.2), tx.get("style", "slam"), hexcolor(tx.get("color"), (255, 226, 60)),
+                            tx.get("size", 170), tx.get("y", 190))
+        if card is not None:
+            frame.paste(card, (0, 0), card)
+    if "flash" in sc.get("fx", []):
+        ft = t - sc.get("flash_at", 0.0)
+        if 0 <= ft < 0.45:
+            frame = Image.blend(frame, Image.new("RGB", (W, H), (255, 255, 255)), 0.9 * (1 - ft / 0.45))
+    if sc.get("fade_in") and t < 0.6:
+        frame = Image.blend(frame, Image.new("RGB", (W, H)), 1 - t / 0.6)
+    if sc.get("fade_out") and t > n / fps - 0.8:
+        frame = Image.blend(frame, Image.new("RGB", (W, H)), min(1.0, (t - (n / fps - 0.8)) / 0.8))
+    return frame
+
+
+def render_scene(job: dict) -> str:
+    out = Path(job["out"])
+    if out.exists() and out.stat().st_size > 1000:
+        return f"{job['idx'] + 1} (cached)"
+    ow, oh = job["size"]
+    tmp = out.with_suffix(".part.mp4")
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ow}x{oh}",
+           "-r", str(job["fps"]), "-i", "-", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16", "-pix_fmt", "yuv420p", str(tmp)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        for f in range(job["frames"]):
+            img = compose_frame(job, f)
+            if (ow, oh) != (W, H):
+                img = img.resize((ow, oh), Image.BILINEAR)
+            proc.stdin.write(img.tobytes())
+        proc.stdin.close()
+        err = proc.stderr.read().decode(errors="replace")
+        if proc.wait():
+            raise RuntimeError(f"ffmpeg failed on scene {job['idx'] + 1}: {err[-400:]}")
+    except BrokenPipeError:
+        raise RuntimeError(f"ffmpeg died on scene {job['idx'] + 1}: {proc.stderr.read().decode(errors='replace')[-400:]}")
+    tmp.replace(out)
+    return f"{job['idx'] + 1}"
+
+
+# --------------------------------------------------------------------------- #
+# Sound effects
+# --------------------------------------------------------------------------- #
+def sfx_wave(name: str) -> np.ndarray:
+    rng = np.random.default_rng(5)
+    if name == "impact":
+        t = np.arange(int(0.7 * SR)) / SR
+        w = np.sin(2 * np.pi * (60 - 25 * np.minimum(t, 0.3) / 0.3) * t) * np.exp(-t * 6)
+        n = rng.standard_normal(len(t)) * np.exp(-t * 40) * 0.5
+        return (w + n) * 0.9
+    if name == "boom":
+        t = np.arange(int(2.0 * SR)) / SR
+        return (np.sin(2 * np.pi * 42 * t) * np.exp(-t * 2.2) + rng.standard_normal(len(t)) * np.exp(-t * 12) * 0.4) * 0.9
+    if name == "ding":
+        t = np.arange(int(1.0 * SR)) / SR
+        return (np.sin(2 * np.pi * 1318.5 * t) + 0.4 * np.sin(2 * np.pi * 2637 * t)) * np.exp(-t * 4.5) * 0.35
+    if name == "rise":
+        t = np.arange(int(1.6 * SR)) / SR
+        f = 180 * (2400 / 180) ** (t / 1.6)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * (t / 1.6) ** 2 * 0.3
+    # whoosh
+    n = int(0.55 * SR)
+    noise = rng.standard_normal(n)
+    k = np.ones(24) / 24
+    noise = np.convolve(noise, k, mode="same")
+    env = np.sin(np.linspace(0, np.pi, n)) ** 2
+    return noise * env * 2.2
+
+
+def build_sfx(events: list[tuple[float, str]], total: float) -> np.ndarray:
+    buf = np.zeros(int(total * SR) + SR * 3, np.float32)
+    cache: dict[str, np.ndarray] = {}
+    for t, name in events:
+        w = cache.setdefault(name, sfx_wave(name).astype(np.float32))
+        s = int(t * SR)
+        if s < len(buf):
+            seg = w[: len(buf) - s]
+            buf[s:s + len(seg)] += seg
+    return buf[: int(total * SR)]
+
+
+def scene_sfx(sc: dict, start: float, first: bool) -> list[tuple[float, str]]:
+    ev: list[tuple[float, str]] = []
+    if not first and sc.get("camera") in ("punch_in",) or "speedlines" in sc.get("fx", []):
+        ev.append((start, "whoosh"))
+    for tx in (sc.get("texts") or ([sc["text"]] if sc.get("text") else [])):
+        if tx.get("style", "slam") == "slam":
+            ev.append((start + tx.get("at", 0.2), "impact"))
+        else:
+            ev.append((start + tx.get("at", 0.2), "ding"))
+    if "flash" in sc.get("fx", []):
+        ev.append((start + sc.get("flash_at", 0.0), "boom"))
+    for item in sc.get("sfx", []):
+        name, at = (item, 0.0) if isinstance(item, str) else (item[0], item[1])
+        ev.append((start + at, name))
+    return ev
+
+
+# --------------------------------------------------------------------------- #
+# Captions
+# --------------------------------------------------------------------------- #
+def build_story_ass(words: list[dict], path: Path) -> None:
+    import pipeline as P
+
+    font_name = os.environ.get("CAPTION_FONT", "Arial")
+    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0",
+             "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
+             "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,"
+             "StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
+             f"Style: Default,{font_name},62,&H00FFFFFF,&H000000FF,&H00101018,&H00000000,-1,0,0,0,100,100,0,0,1,6,2,2,160,160,48,1",
+             "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
+    groups = P.group_words(words, 4, 7)
+    for gi, g in enumerate(groups):
+        end = g[-1]["end"] + 0.1
+        if gi + 1 < len(groups):
+            end = min(end, groups[gi + 1][0]["start"])
+        text = " ".join(P.ass_escape(w["text"]) for w in g)
+        lines.append(f"Dialogue: 0,{P.ass_time(g[0]['start'])},{P.ass_time(end)},Default,,0,0,0,,{text}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+def make_thumbnail(story: dict, jobs: list[dict], out: Path) -> None:
+    idx = min(len(jobs) - 1, int(story.get("thumbnail_scene", 1)))
+    job = dict(jobs[idx])
+    f = min(job["frames"] - 1, int(job["fps"] * 1.2))
+    frame = compose_frame(job, f).resize((1280, 720), Image.LANCZOS)
+    text = story.get("thumbnail_text") or story["title"]
+    words = text.upper().split()
+    mid = (len(words) + 1) // 2
+    rows = [" ".join(words[:mid]), " ".join(words[mid:])] if len(words) > 2 else [" ".join(words)]
+    d = ImageDraw.Draw(frame)
+    y = 90
+    for i, row in enumerate(rows):
+        if not row:
+            continue
+        fnt, _ = A._fit_font(row, 150, 1180)
+        d.text((640, y + 60), row, font=fnt, anchor="mm", fill=(255, 226, 60) if i == 0 else (255, 255, 255), stroke_width=12, stroke_fill=A.INK)
+        y += 150
+    out.parent.mkdir(parents=True, exist_ok=True)
+    frame.save(out)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--story", default="story.json")
+    ap.add_argument("--tts", choices=["edge", "espeak"], default="edge")
+    ap.add_argument("--scale", type=float, default=1.0, help="output scale (0.5 = 960x540 preview)")
+    ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--limit", type=int, default=0, help="only the first N scenes (preview)")
+    ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 2))))
+    ap.add_argument("--no-captions", action="store_true")
+    ap.add_argument("--output", default="output/final_story.mp4")
+    ap.add_argument("--upload", action="store_true")
+    args = ap.parse_args()
+
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+    voice = os.environ.get("VOICE_NAME", "").strip() or "en-US-ChristopherNeural"
+    story = load_story(ROOT / args.story)
+    voice = story.get("voice", voice)
+    rate = story.get("rate", "+0%")
+    scenes = story["scenes"][: args.limit] if args.limit else story["scenes"]
+    fps = args.fps
+    ow, oh = int(round(W * args.scale / 2) * 2), int(round(H * args.scale / 2) * 2)
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / "clips").mkdir(exist_ok=True)
+
+    # 1. voice + timing
+    log(f"[1/5] Voiceover ({args.tts}, {voice}): {len(scenes)} scenes")
+    jobs, wavs, starts, t0 = [], [], [], 0.0
+    for i, sc in enumerate(scenes):
+        text = sc["narration"].strip()
+        wav = tts_scene(text, voice, rate, args.tts) if text else None
+        dur = (len(decode(wav, 16000)) / 16000 if wav else 0.0)
+        frames = max(int(math.ceil((dur + sc.get("pad", 0.45)) * fps)), int(sc.get("hold", 2.0) * fps) if not wav else 0, int(1.2 * fps))
+        mouth = mouth_levels(decode(wav, 16000), frames, fps) if wav else []
+        key = hashlib.sha1(json.dumps([VERSION, sc, story["characters"], frames, fps, [ow, oh], mouth], sort_keys=True).encode()).hexdigest()[:16]
+        jobs.append({"idx": i, "scene": sc, "characters": story["characters"], "frames": frames, "fps": fps, "mouth": mouth,
+                     "size": (ow, oh), "out": str(WORK / "clips" / f"{i:03d}_{key}.mp4")})
+        wavs.append(wav)
+        starts.append(t0)
+        t0 += frames / fps
+    total = t0
+    log(f"    total length {total / 60:.1f} min ({int(total * fps)} frames)")
+
+    # 2. render scene clips in parallel
+    log(f"[2/5] Rendering scenes with {args.workers} workers")
+    todo = [j for j in jobs if not (Path(j["out"]).exists())]
+    log(f"    {len(jobs) - len(todo)} cached, {len(todo)} to render")
+    done = 0
+    with mp.Pool(args.workers) as pool:
+        for r in pool.imap_unordered(render_scene, todo):
+            done += 1
+            if done % 5 == 0 or done == len(todo):
+                log(f"    scene {r} done ({done}/{len(todo)})")
+
+    # 3. audio: voice track, sfx, ducked music
+    log("[3/5] Audio mix")
+    from scipy.io import wavfile
+
+    import music_gen
+
+    N = int(total * SR)
+    voice_track = np.zeros(N + SR, np.float32)
+    sfx_events: list[tuple[float, str]] = []
+    for i, (sc, wav) in enumerate(zip(scenes, wavs)):
+        if wav:
+            a = decode(wav, SR)
+            s = int(starts[i] * SR)
+            voice_track[s:s + len(a)] += a[: len(voice_track) - s]
+        sfx_events += scene_sfx(sc, starts[i], i == 0)
+    voice_track = voice_track[:N]
+    music_wav = WORK / "music.wav"
+    music_gen.generate(story["mood"], total, music_wav)
+    _, m = wavfile.read(str(music_wav))
+    m = (m.astype(np.float32) / 32768.0).mean(axis=1) if m.ndim == 2 else m.astype(np.float32) / 32768.0
+    m = np.pad(m, (0, max(0, N - len(m))))[:N]
+    env = np.convolve(np.abs(voice_track), np.ones(int(0.12 * SR)) / int(0.12 * SR), mode="same")
+    env = np.clip(env / (np.percentile(env, 95) + 1e-6), 0, 1)
+    env = np.convolve(env, np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
+    music_gain = 0.20 * (1 - 0.65 * env)
+    mix = voice_track * 1.0 + m * music_gain + build_sfx(sfx_events, total)[:N] * 0.5
+    mix = np.tanh(mix * 1.15) / np.tanh(1.15)
+    mix_wav = WORK / "mix.wav"
+    wavfile.write(str(mix_wav), SR, (mix * 32767).astype(np.int16))
+    voice_wav = WORK / "voice.wav"
+    wavfile.write(str(voice_wav), SR, (np.clip(voice_track, -1, 1) * 32767).astype(np.int16))
+
+    # 4. captions
+    ass = WORK / "captions.ass"
+    if not args.no_captions:
+        log("[4/5] Captions (faster-whisper)")
+        import pipeline as P
+        words = P.transcribe_words(voice_wav)
+        build_story_ass(words, ass)
+    else:
+        log("[4/5] Captions skipped")
+
+    # 5. final encode
+    log("[5/5] Final encode")
+    out = ROOT / args.output
+    out.parent.mkdir(parents=True, exist_ok=True)
+    concat = WORK / "clips.txt"
+    concat.write_text("".join(f"file '{Path(j['out']).as_posix()}'\n" for j in jobs), encoding="utf-8")
+    vf = [f"subtitles={ass.relative_to(ROOT).as_posix()}"] if not args.no_captions else []
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat), "-i", str(mix_wav)]
+    if vf:
+        cmd += ["-vf", ",".join(vf)]
+    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(fps),
+            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)]
+    res = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    if res.returncode:
+        log(f"ERROR: final encode failed:\n{res.stderr[-800:]}")
+        return 1
+
+    thumb = out.with_name("story_thumbnail.png")
+    make_thumbnail(story, jobs, thumb)
+    log(f"Rendered: {out.relative_to(ROOT)}  ({total / 60:.1f} min)  thumbnail: {thumb.relative_to(ROOT)}")
+
+    if args.upload:
+        try:
+            import pipeline as P
+            P.step_upload(out, story, "long")
+        except Exception as exc:  # noqa: BLE001
+            log(f"UPLOAD FAILED (video is still at {out}): {exc}")
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

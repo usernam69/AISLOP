@@ -43,6 +43,27 @@ Uses `ball_sim.py` instead of `pipeline.py`; it needs no `script.json`, no Pixab
 2. **Verify** as in "Verification" (1080x1920, h264 + aac, 30 fps, 30 s) and look at frames near 1 s, 15 s and 29.9 s: counter and text readable, first and last frames match.
 3. **Ask the user whether to upload**; `python ball_sim.py --upload` uses the same private upload as `pipeline.py`.
 
+## Trigger: "Create a What If video about [TOPIC]" (animated story, DOOMPERK-style, long-form)
+
+Procedural cartoon animation (no stock footage, no Pixabay): `story_video.py` draws every scene itself
+(characters with lip-sync, backdrops, props, camera moves, kinetic text, sound effects) from `story.json`.
+It is a stylised 2D look, not hand-drawn anime. Needs internet only for edge-tts.
+
+1. **Write `story.json`** (see `story.example.json` for every field):
+   - Format of the channel being imitated: first-person "What if YOU ..." premise, escalating consequences, a twist, a closing question. Titles like "What If Your Body Turned to STEEL Overnight?" (curiosity + one ALL-CAPS word).
+   - `scenes[].narration`: the spoken story, **8-25 words per scene**, plain text for the ear (no emojis/markdown). Default **~1,800-2,300 words = 12-15 min** (about 150 words/min) => roughly **100-140 scenes**. Structure: hook (what if + immediate stakes) -> day/phase 1 (fun) -> complications -> big twist/escalation -> climax -> reflective ending + "let me know in the comments".
+   - Per scene visuals (one idea per scene, change something every scene):
+     - `set`: city, ruins, room, classroom, space, desert, forest, lab, ocean, sky, void, arena. `time`: day, dusk, night, red, purple, void. Scenes inherit `set`, `time` and `chars` from the previous scene when omitted.
+     - `chars`: `{"id","x"(0-1),"pose","emotion","to_x","scale","fx","aura","enter","rot","flip","label"}`. Poses: idle walk run jump point shock fall float flex cheer sad dance punch sit. Emotions: neutral happy shocked sad angry smug. `fx` per character: stone, steel, ghost, big. `enter`: pop or drop. `aura`: hex colour glow. The narrator (`"narrator": true` in `characters`) lip-syncs to the voice; set `"speaker": null` on a scene for no lip-sync.
+     - `props`: `{"kind","x","y"(0-1),"size","anim"(float|spin|pulse|none),"color","at","front"}`. Kinds: star bolt heart skull planet clock brain flame shield crown blackhole explosion question exclaim sword rock orb coin.
+     - `text` / `texts`: big kinetic words on key beats only (`"DAY 1"`, `"LEVEL 999"`), `{"text","at","style"(slam|pop),"color"}`. At most one every 3-4 scenes.
+     - `camera`: zoom_in (default) zoom_out pan_left pan_right punch_in rise static. `fx`: shake, quake, speedlines, flash (+`flash_at`). `particles`: embers snow sparkles dust. `tint` + `tint_alpha` for mood. `fade_in` on the first scene, `fade_out` on the last. `sfx`: ["whoosh","impact","boom","ding","rise"] extras (text slams and flashes add their own).
+   - Top level: `title`, `description` (+3-5 hashtags), `tags`, `mood` (calm|mysterious|energetic|cinematic), `thumbnail_text` (<= 4 punchy words), `thumbnail_scene` (index of the most dramatic scene), and `characters` (define a hero and any side characters: skin, hair [spiky|bob|long|mohawk|cap|bald], hair_color, shirt, pants, accessory [glasses|cape|crown], emblem).
+2. **Check visuals cheaply first:** `python story_video.py --limit 8 --scale 0.5 --no-captions` (half-res, first 8 scenes), then look at a few frames. Fix anything that looks off.
+3. **Render:** `python story_video.py` (~12-15 min of video takes ~15-25 min on 4 cores; scene clips are cached in `temp/story/clips`, so edits only re-render changed scenes). Output: `output/final_story.mp4` and `output/story_thumbnail.png`.
+4. **Verify** (1920x1080, h264 + aac, 30 fps, duration 10-15 min, frames show readable captions/text), then **ask the user whether to upload**: `python story_video.py --upload` (private). The thumbnail must be set manually in YouTube Studio.
+5. Offline smoke test without edge-tts: add `--tts espeak` (robotic voice, for checking visuals/sync only).
+
 ## `script.json` schema
 
 ```json
@@ -78,6 +99,7 @@ See `script.example.json` for a complete Short.
 
 - `pipeline.py` orchestrator (`--format short|long`, `--upload`, `--script path`)
 - `ball_sim.py` procedural ball-simulator Short (`--seed`, `--cap`, `--spawn-cd`, `--duration`, `--upload`)
+- `story_video.py` + `story_art.py` procedural animated What If videos (`--limit`, `--scale`, `--tts`, `--no-captions`, `--upload`); input `story.json`, example `story.example.json`
 - `music_gen.py` standalone music generator (`--mood`, `--duration`, `--output`); also usable on its own
 - `script.json` written by Claude per video; `temp/` working files; `output/` finished videos
 - `assets/` auto-downloaded SoundFont; `.env`, `client_secrets.json`, `token.json` are secrets and are git-ignored
