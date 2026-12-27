@@ -8,3 +8,4 @@ token.json
 client_secrets.json
 assets/*.sf2
 assets/voices/
+node_modules/

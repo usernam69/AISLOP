@@ -1,0 +1,7 @@
+{
+  "name": "story3d",
+  "private": true,
+  "type": "module",
+  "description": "three.js renderer used by story_video.py",
+  "dependencies": {"three": "^0.180.0"}
+}

@@ -37,10 +37,11 @@
    "skin": "#f5d3b3",
    "hair": "long",
    "hair_color": "#9ca3af",
-   "shirt": "#e5e7eb",
+   "shirt": "#5b7fd6",
    "pants": "#1f2937",
    "accessory": "glasses",
-   "voice": "bf_emma"
+   "voice": "bf_emma",
+   "outfit": "coat"
   },
   "general": {
    "skin": "#e0b08a",
@@ -49,7 +50,8 @@
    "shirt": "#3f6212",
    "pants": "#1c2a10",
    "emblem": "#facc15",
-   "voice": "am_onyx"
+   "voice": "am_onyx",
+   "outfit": "uniform"
   }
  },
  "scenes": [

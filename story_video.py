@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Procedural animated "What If" story video generator (16:9, long-form).
 
-story.json (written by Claude, see CLAUDE.md) -> per-scene voiceover (edge-tts) -> procedurally drawn
-animated scenes (cartoon characters with lip-sync, backdrops, props, camera moves, kinetic text, sound
-effects) -> captions (faster-whisper) + ducked music -> output/final_story.mp4 and a thumbnail.
+story.json (written by Claude, see CLAUDE.md) -> per-scene voiceover -> animated scenes rendered in real 3D
+with three.js in headless Chromium (story3d/), or drawn in 2D with Pillow (--look 2d) + sound effects -> captions (faster-whisper) + ducked music -> output/final_story.mp4 and a thumbnail.
 
     python story_video.py                       # full render of story.json
     python story_video.py --limit 6 --scale 0.5 # quick preview of the first 6 scenes at 960x540
@@ -446,6 +445,92 @@ def compose_frame(job: dict, f: int) -> Image.Image:
     return frame
 
 
+# --------------------------------------------------------------------------- #
+# 3D rendering (story3d/render.mjs: three.js in headless Chromium)
+# --------------------------------------------------------------------------- #
+STORY3D = ROOT / "story3d"
+
+
+def look_version(look: str) -> str:
+    """Cache key part: the 3D clips depend on the JavaScript sources, so hash them."""
+    if look == "2d":
+        return VERSION
+    return "3d-" + hashlib.sha1(b"".join(p.read_bytes() for p in sorted(STORY3D.glob("*.*js")))).hexdigest()[:12]
+
+
+def check_3d() -> None:
+    if not shutil.which("node"):
+        sys.exit("The 3D look needs Node.js 18+ (https://nodejs.org). Install it, or use --look 2d.")
+    if not (STORY3D / "node_modules" / "three").exists():
+        log("    installing three.js (first run only)")
+        subprocess.run([shutil.which("npm") or "npm", "install", "--no-audit", "--no-fund"], cwd=STORY3D, check=True)
+
+
+def render_3d(jobs: list[dict], workers: int, progress=None) -> None:
+    """Render jobs with `workers` persistent node processes; one crashed browser is restarted per job."""
+    import queue
+    import threading
+    todo: queue.Queue = queue.Queue()
+    for j in jobs:
+        todo.put(j)
+    errors: list[str] = []
+
+    def start():
+        p = subprocess.Popen(["node", str(STORY3D / "render.mjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             text=True, encoding="utf-8", cwd=STORY3D)
+        first = p.stdout.readline().strip()
+        if first != "READY":
+            p.kill()
+            raise RuntimeError(f"3D renderer did not start: {first or 'no output'} "
+                               "(is Playwright's Chromium installed? cd story3d && npm i playwright && npx playwright install chromium)")
+        return p
+
+    def work():
+        proc = None
+        try:
+            while not errors:
+                try:
+                    job = todo.get_nowait()
+                except queue.Empty:
+                    break
+                for attempt in range(2):
+                    if proc is None or proc.poll() is not None:
+                        proc = start()
+                    line = ""
+                    try:
+                        proc.stdin.write(json.dumps(job) + "\n")
+                        proc.stdin.flush()
+                        line = proc.stdout.readline().strip()
+                    except OSError:
+                        pass
+                    if line.startswith("OK"):
+                        break
+                    proc.kill()
+                    proc.wait()
+                    proc = None
+                    if attempt:
+                        raise RuntimeError(f"scene {job['idx'] + 1}: {line or 'renderer crashed'}")
+                if progress:
+                    progress(job)
+        except Exception as exc:  # noqa: BLE001 - reported by the main thread
+            errors.append(str(exc))
+        finally:
+            if proc is not None and proc.poll() is None:
+                proc.stdin.close()
+                try:
+                    proc.wait(timeout=20)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+
+    threads = [threading.Thread(target=work) for _ in range(max(1, min(workers, len(jobs))))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    if errors:
+        sys.exit("3D render failed: " + errors[0])
+
+
 def render_scene(job: dict) -> str:
     out = Path(job["out"])
     if out.exists() and out.stat().st_size > 1000:
@@ -558,11 +643,16 @@ def build_story_ass(words: list[dict], path: Path) -> None:
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
-def make_thumbnail(story: dict, jobs: list[dict], out: Path) -> None:
+def make_thumbnail(story: dict, jobs: list[dict], out: Path, look: str) -> None:
     idx = min(len(jobs) - 1, int(story.get("thumbnail_scene", 1)))
     job = dict(jobs[idx])
     f = min(job["frames"] - 1, int(job["fps"] * 1.2))
-    frame = compose_frame(job, f).resize((1280, 720), Image.LANCZOS)
+    if look == "3d":
+        png = WORK / "thumb.png"
+        render_3d([{**job, "still": f, "size": [1920, 1080], "out": str(png)}], 1)
+        frame = Image.open(png).convert("RGB").resize((1280, 720), Image.LANCZOS)
+    else:
+        frame = compose_frame(job, f).resize((1280, 720), Image.LANCZOS)
     text = story.get("thumbnail_text") or story["title"]
     words = text.upper().split()
     mid = (len(words) + 1) // 2
@@ -587,6 +677,7 @@ def main() -> int:
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--limit", type=int, default=0, help="only the first N scenes (preview)")
     ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 2))))
+    ap.add_argument("--look", choices=["3d", "2d"], default="3d", help="real 3D (three.js) or the older flat cartoon (Pillow)")
     ap.add_argument("--no-captions", action="store_true")
     ap.add_argument("--output", default="output/final_story.mp4")
     ap.add_argument("--upload", action="store_true")
@@ -603,6 +694,9 @@ def main() -> int:
     scenes = story["scenes"][: args.limit] if args.limit else story["scenes"]
     fps = args.fps
     ow, oh = int(round(W * args.scale / 2) * 2), int(round(H * args.scale / 2) * 2)
+    if args.look == "3d":
+        check_3d()
+    version = look_version(args.look)
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / "clips").mkdir(exist_ok=True)
 
@@ -620,7 +714,7 @@ def main() -> int:
         frames = max(int(math.ceil((dur + sc.get("pad", 0.45)) * fps)), int(sc.get("hold", 2.0) * fps) if not wav else 0, int(1.2 * fps))
         mouth = mouth_levels(decode(wav, 16000), frames, fps) if wav else []
         speakers = frame_speakers(segs, frames, fps, sc.get("speaker", narrator)) if wav else []
-        key = hashlib.sha1(json.dumps([VERSION, sc, story["characters"], frames, fps, [ow, oh], mouth, speakers],
+        key = hashlib.sha1(json.dumps([version, i if args.look == "3d" else 0, sc, story["characters"], frames, fps, [ow, oh], mouth, speakers],
                                       sort_keys=True).encode()).hexdigest()[:16]
         jobs.append({"idx": i, "scene": sc, "characters": story["characters"], "frames": frames, "fps": fps, "mouth": mouth,
                      "speakers": speakers,
@@ -636,15 +730,22 @@ def main() -> int:
     todo = [j for j in jobs if not (Path(j["out"]).exists())]
     log(f"    {len(jobs) - len(todo)} cached, {len(todo)} to render")
     done = 0
-    from concurrent.futures import ProcessPoolExecutor, as_completed
-    # (a dead worker raises BrokenProcessPool here instead of hanging forever like multiprocessing.Pool)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futs = [pool.submit(render_scene, j) for j in todo]
-        for fut in as_completed(futs):
-            r = fut.result()
-            done += 1
-            if done % 5 == 0 or done == len(todo):
-                log(f"    scene {r} done ({done}/{len(todo)})")
+
+    def tick(name) -> None:
+        nonlocal done
+        done += 1
+        if done % 5 == 0 or done == len(todo):
+            log(f"    scene {name} done ({done}/{len(todo)})")
+
+    if args.look == "3d":
+        if todo:
+            render_3d(todo, args.workers, lambda j: tick(j["idx"] + 1))
+    else:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        # (a dead worker raises BrokenProcessPool here instead of hanging forever like multiprocessing.Pool)
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            for fut in as_completed([pool.submit(render_scene, j) for j in todo]):
+                tick(fut.result())
 
     # 3. audio: voice track, sfx, ducked music
     log("[3/5] Audio mix")
@@ -713,7 +814,7 @@ def main() -> int:
                 old.unlink(missing_ok=True)
 
     thumb = out.with_name("story_thumbnail.png")
-    make_thumbnail(story, jobs, thumb)
+    make_thumbnail(story, jobs, thumb, args.look)
     def show(path: Path) -> str:     # --output may point outside the repo
         return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
     log(f"Rendered: {show(out)}  ({total / 60:.1f} min)  thumbnail: {show(thumb)}")
