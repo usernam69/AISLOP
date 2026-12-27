@@ -659,6 +659,8 @@ def make_thumbnail(story: dict, jobs: list[dict], out: Path, look: str) -> None:
     rows = [" ".join(words[:mid]), " ".join(words[mid:])] if len(words) > 2 else [" ".join(words)]
     d = ImageDraw.Draw(frame)
     y = 90
+    if look == "3d":        # one row along the bottom, so faces and props stay visible
+        rows, y = [" ".join(words)], 550
     for i, row in enumerate(rows):
         if not row:
             continue
